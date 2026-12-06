@@ -16,6 +16,7 @@
 - 일정: `cron: '0 22 * * *'`(= 07:00 KST) + `workflow_dispatch`
 - 날짜 계산은 모두 `zoneinfo.ZoneInfo("Asia/Seoul")` 기준이다(러너는 UTC).
 - HTTP: 요청 사이 1초 지연, 타임아웃 20초, User-Agent `Mozilla/5.0 (compatible; public-it-jobs/1.0)`. 응답은 항상 `r.content.decode("utf-8", errors="replace")`로 디코딩한다(`r.text` 금지, 한글 인코딩 추측 오류 방지).
+- 파싱한 모든 텍스트(제목·기관 등)는 연속 공백을 한 칸으로 합치고 앞뒤 공백을 지운다(잡알리오 제목에 이중 공백이 있음).
 - 저장 날짜 형식: `YYYY-MM-DD` 문자열. 시각은 ISO 8601에 `+09:00`.
 - 어떤 출처가 실패해도 그 출처의 기존 공고는 유지한다. 모든 출처가 실패하면 종료 코드는 1이다.
 - 조건에 안 맞는 공고를 숨기지 않는다. 강조만 한다.
