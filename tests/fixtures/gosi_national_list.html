@@ -1,0 +1,1336 @@
+
+
+
+
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" id="meta_viewport" content="width=device-width,initial-scale=1.0,minimum-scale=1.0,maximum-scale=1.0">
+<!-- meta tag -->
+<meta name="naver-site-verification" content="">
+<meta name="author" content="인사혁신처">
+<meta name="description" content="인사혁신처 운영, 국가공무원 채용시험, 시험공고, 원서접수, 합격자발표 등">
+<meta name="robots" content="공무원, 국가공무원, 채용시스템, 국가공무원 채용시스템, 통합채용포털, 사이버국가고시센터, 어학성적">
+<meta name="keywords" content="인사혁신처">
+<meta name="keyword" content="인사혁신처">
+<meta name="application-name" content="인사혁신처">
+<meta id="meta_og_image" property="og:image" content="/assets/images/thumb.png">
+<meta property="og:type" content="website"> 
+<meta property="og:title" content="국가공무원 채용시스템">
+<meta property="og:description" content="인사혁신처 운영, 국가공무원 채용시험, 시험공고, 원서접수, 합격자 발표 등">
+<meta property="og:image" content="/assets/images/thumb.png">
+<meta property="og:url" content="https://gongmuwon.gosi.kr">
+<link rel="canonical" href="https://gongmuwon.gosi.kr">
+<link rel="shortcut icon" href="/favicon.ico">
+<link rel="apple-touch-icon-precomposed" href="/favicon.svg">
+
+<title>국가공무원 채용시스템</title>
+<!-- default script & style -->
+<script src="/assets/js/jquery.min.js"></script>
+<script src="/assets/js/popper.min.js"></script>
+<script src="/assets/bootstrap/js/bootstrap.min.js"></script>
+<script src="/assets/js/jquery.cookie.min.js"></script>
+<script src="/assets/js/fonts.js?ver=20250131"></script>
+<link rel="stylesheet" href="/assets/css/animate.css">
+<link rel="stylesheet" href="/assets/bootstrap/css/bootstrap.min.css">
+<!--[if lte IE 8]
+<script src="./assets/js/html5.min.js"></script>
+<![endif]-->
+<!-- swiper -->
+<script src="/assets/swiper/swiper.min.js"></script>
+<link rel="stylesheet" href="/assets/swiper/swiper.min.css">
+<!-- selectpicker -->
+<script src="/assets/bootstrap-select/js/bootstrap-select.min.js"></script>
+<link rel="stylesheet" href="/assets/bootstrap-select/css/bootstrap-select.min.css">
+<!-- datetimepicker -->
+<script src="/assets/datetimepicker/jquery.datetimepicker.min.js"></script>
+<link rel="stylesheet" href="/assets/datetimepicker/jquery.datetimepicker.min.css">
+
+<!-- custom settings -->
+<script src="/assets/js/custom.js?ver=20250706"></script>
+<link rel="stylesheet" href="/assets/css/style.css?ver=20250809">
+<link rel="stylesheet" href="/assets/css/custom_20250629.css?ver=20250630">
+<script src="/solution/raonkupload/js/raonkupload.js"></script>
+<script src="/solution/netfunnel/js/netfunnel.js"></script>
+<script src="/js/oprut/cmm/common-util.js" ></script>
+<script>
+	sessionStorage.setItem("contextPath", "");
+</script>
+<script src="/js/common.js" ></script>
+<link rel="stylesheet" href="/css/customAlert.css">
+<style>
+	/* 내년도원서접수 */
+	.regWonseoSms{
+		width: 300px;
+		border: 1px solid #ddd;
+		position:absolute;
+		right: 290px;		/* 개발자도구로 봤을 때 container의 오른쪽 마진이 222라서 설정되어 있던 값인 60을 더해서 282로 설정함. */
+		padding: 10px 0;
+		font-size: 15px;
+		text-align: center;
+		color: #0000ff;
+		font-weight: 600;
+		background:linear-gradient(to top, #f4f6f8, #fdfeff);
+		cursor:pointer;
+		line-height: 20px;
+	}
+	
+	/* sms알림애니메이션 */
+	@keyframes fadeOut {
+		0%{
+			transform: rotate(10deg);
+			opacity: 1;
+		}50%{
+			opacity: 0.8;
+		}
+		100%{
+			transform: rotate(-10deg);
+			opacity: 1;
+		}
+	}
+	
+	#myChart4Wrap{}
+	#myChart4Wrap > div{
+		display: flex;
+	    flex-wrap: wrap;
+	    gap: 10px;    
+	}
+	#myChart4Wrap .chartLists{display: flex;flex: 0 0 calc(33.33% - 10px);flex-wrap: wrap;justify-content: center;padding:0 3%;}
+	#myChart4Wrap .chartLists .title.tit-dot{margin-bottom:15px;}
+	
+	@media (max-width: 713px) {
+	#myChart4Wrap .chartLists{flex: 0 0 calc(50% - 10px);}
+	}
+	@media (max-width: 480px) {
+	#myChart4Wrap .chartLists{flex: 0 0 100%;}
+	}
+</style>
+        
+<!--레이어팝업 추가영역 시작-->
+<style>
+	.layer-pop-wrap {
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		z-index: 9001;
+		overflow: hidden;
+		background-color: var(--white);
+		border: 1px solid var(--gray-200);
+		border-radius: 12px;
+		box-shadow: 4px 8px 10px rgba(0, 0, 0, 0.15);
+	}
+	.layer-pop-wrap .layer-pop {
+		display: flex;
+		flex-direction: column;
+		height: 100%;
+	}
+	.layer-pop .layer-pop-tit,
+	.layer-pop .layer-pop-cont {
+		flex: 0 0 auto;
+	}
+	.layer-pop .layer-pop-tit {
+		padding: 16px;
+    	font-size: 24px;
+    	font-weight: 700;
+	}
+	.layer-pop .layer-pop-cont {
+		flex: 1 1 auto;
+		min-height: 0;
+		overflow-y: auto;
+		padding: 16px;
+	}
+	.layer-pop .layer-pop-cont img {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+	.layer-pop .layer-pop-btns {
+		display: flex;
+		align-items: center;
+		padding: 16px; 
+		justify-content: flex-end;
+		gap: 12px;
+	}
+	.layer-pop .layer-pop-btns button {
+		width: 120px;
+    	padding: 12px;
+    	font-size: 18px;
+    	border-radius: 6px!important;
+	}
+	.layer-pop .layer-pop-btns .close {
+		float: none;
+    	text-shadow: none;
+    	opacity: 1;
+	}
+	@media (max-width:768px){
+		.layer-pop-wrap {
+			top: 50% !important;
+			left: 50% !important;
+			transform: translate(-50%, -50%);
+			width: 90% !important;
+		}
+		.layer-pop-wrap .layer-pop {
+			width: 100% !important;
+			height: auto !important;
+		}
+	}
+	.btn.btn-dark-light {
+		background-color: var(--gray-200);
+		color: var(--text-color);
+	}
+
+	.btn.btn-dark-light:hover,
+	.btn.btn-dark-light:active {
+		background-color: var(--gray-300);
+		color: var(--text-color);
+	}
+</style>
+   
+<script>
+	var msg = "";
+	if(msg){
+		alert(msg);
+	}
+
+	function fn_favLink(value){
+		if(value == '관련기관 및 사이트' || value == undefined || value == null || value == ''){		// 이동 URL이 없는 경우 예외처리를 위해 리턴
+			return;
+		}
+		let popupArr = ['/oprut/MypMpTestActcPlan.do'];		// 팝업으로 띄워야 하는 주소 리스트
+		let titleArr = ['시험지 수용계획서'];
+		let index = jQuery.inArray(value, popupArr);
+		if(index != -1){
+			pop_modal(titleArr[index],value,'md','');
+		}else{
+			window.open(value,'_blank');			
+		}
+	}
+
+
+    const TIME_LIMIT = 30 * 60; // 세션 만료 시간(초)
+    var timer;
+    function fn_leftTime() {
+    	clearInterval(timer);
+    	$.ajax({
+		    url: "/rccom/expireTime.do",
+		    type: "POST",
+			data : {},
+			dataType: "json",
+		    contentType: "application/json",
+		    success: function(data) {
+		    	var timeLeft = TIME_LIMIT;
+		    	$(".login-time").text("30:00");
+
+		    	timer = setInterval(function() {
+		    		timeLeft--;
+		    		$(".login-time").text(parseInt(timeLeft / 60).toString().padStart(2, '0') + ":" + (timeLeft % 60).toString().padStart(2, '0'));
+		    		if (timeLeft <= 0) {
+		    			clearInterval(timer);
+		    			$("#id__userinfo").remove();
+		    			alert("세션이 만료되었습니다.");
+		    			logout('/rccom/logout.do', '01');
+		    		}
+		    	}, 1000);
+			}, 
+		    error: function(err) {
+		    	alert('서버와의 통신에 에러가 발생하였습니다.');
+			}
+		});
+
+    	
+    }
+    
+    jQuery(function($) {
+    	// title 속성 값 세팅
+    	document.querySelectorAll("[title]").forEach(function(el) {
+    		if (!el.closest("#header .header-top")) {
+    			el.title = el.title + " | 국가공무원채용시스템 (공개채용)";
+    		}
+    	});
+    	
+		// 세션 시간체크
+    	
+
+		$("#gbn").val("/oprut/indexMain.do").selectpicker("refresh");
+		$('#site').selectpicker("refresh");
+    });
+    
+    $(document).ready(function(){
+        /* 쏘리페이지 사용하려는 메뉴에 아래 붙여넣기
+        <a class="sub-link" id="sorryPopupPage">
+        */
+    	$("#sorryPopupPage").click(function(){
+			var wWidth = 800;
+			var wHeight = 800;
+			var wX = (window.screen.width - wWidth) / 2;
+			var wY = (window.screen.height - wHeight) / 2;
+
+			window.open("/cmmn/sorry.do", "sorry page", "left=" + wX + ", top=" + wY + ", width = " + wWidth +", height = " + wHeight +", menubar=yes, status, scrollbars = no ");	
+        });
+
+    	// 마이페이지 > 응시현황 하위메뉴 show hide
+    	// [클릭이벤트 제어]
+    	$('.sub-link.ssub').on('click', function(e) {
+    		var targetUrl = $(this).data('link');
+
+    		if (window.matchMedia('(max-width:991px)').matches) {
+    				e.preventDefault();
+    				$(this).next('.ssub-wrap').toggle();
+    			} else {
+    				if (targetUrl) {
+    					window.location.href = targetUrl;
+    					}
+    			}
+    		});
+    	// [리사이즈 초기화 제어]
+    	$(window).on('resize', function() {
+    			if (window.matchMedia('(min-width:992px)').matches) {
+    				$('ssub-wrap').hide();
+    			}
+    		})
+    	
+    });
+
+</script>
+</head>
+
+<body>
+<!-- skip nav -->
+<div id="skipNav">
+    <a href="#nav_content">본문 바로가기</a>
+    <a href="#navigation">주메뉴 바로가기</a>
+    <a href="#footer">풋터 바로가기</a>
+</div>
+<!-- start header -->
+<header id="header">
+    <div class="header-top">
+        <div class="top-bar">
+            <div class="container">
+                <div class="d-flex align-items-center flex-nowrap">
+                    <div>
+                        <span class="flag-icon flag-icon-kr"></span>
+                        <span class="d-none d-sm-inline">이 누리집은 대한민국 공식 전자정부 누리집입니다.</span>
+                        <a href="javascript:void(0)" onclick="javascript:nuriPop();" title="공식 누리집 확인방법">공식 누리집 확인방법&nbsp;<i class="fa fa-angle-down text-skin2"></i></a>
+                    </div>
+<!--                     <div class="d-none align-items-center ml-auto util"> -->
+<!--                         <a class="text-plus" href="javascript:fn_zoomIn()"></a> -->
+<!--                         <a class="text-minus" href="javascript:fn_zoomOut()"></a> -->
+<!--                         <a class="link" href="javascript:fn_clipboard()"></a> -->
+<!--                         <a class="print" href="javascript:fn_print()"></a> -->
+<!--                     </div> -->
+                </div>
+            </div>
+        </div>
+        <div class="top-info">
+            <div class="container">
+                <div class="d-flex align-items-center flex-nowrap">
+                    <a href="/intro.do" class="navbar-brand" title="인사혁신처 정부인사디지털추진담당관실" aria-label="홈으로 이동"><span class="sr-only">국가공무원 채용시스템</span></a>
+                    <div class="tabs ml-auto ml-lg-4">
+                        <ul class="nav nav-tabs d-none d-md-flex flex-nowrap">
+                            <li class="nav-item active">
+                                <a class="nav-link active" title="공개채용" href="javascript:siteMoveTab('/oprut/indexMain.do','01')">
+                                    <span class="icon-selected"></span>
+	                                <span class="d-none d-xl-inline">공개채용</span>
+	                                <span class="d-inline d-xl-none">공채</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" title="경력채용" href="javascript:siteMoveTab('/crrut/indexMain.do','02')">
+                                    <span class="icon-selected"></span>
+	                                <span class="d-none d-xl-inline">경력채용</span>
+	                                <span class="d-inline d-xl-none">경채</span>
+                                </a>
+                            </li>
+                            <!-- 특정직 오픈 -->
+	                        <li id="__SPCSV" class="nav-item">
+								<ul>
+									<li>
+										<h6>특정직</h6>
+									</li>
+		                            <li>
+		                            	<a class="nav-link" title="경찰" id="policeAgency" href="javascript:siteMoveTab('/spcsv/indexMain.do','SPC1')">
+			                             <span class="icon-selected"></span>
+			                             <span>경찰</span>
+			                            </a>
+		                        	</li>
+			                        <li>
+										<a class="nav-link" title="해양경찰" id="coastGuard" href="javascript:siteMoveTab('/spcsv/indexMain2.do','SPC2')">
+			                            	<span class="icon-selected"></span><span>해양경찰</span>
+			                            </a>
+			                        </li>
+			                        <li>
+			                            <a class="nav-link" title="소방" id="fireDept" href="javascript:siteMoveTab('/spcsv/indexMain3.do','SPC3')">
+			                            <span class="icon-selected"></span><span>소방</span>
+			                            </a>
+			                        </li>
+								</ul>
+							</li>
+							<li class="nav-item">
+								<a class="nav-link" title="개방형직위" href="javascript:siteMoveTab('/crrut/indexMain2.do','OP')">
+									<span class="icon-selected"></span>
+									<span class="d-none d-xl-inline">개방형/대체인력뱅크</span>
+									<span class="d-inline d-xl-none">개방형/대체인력뱅크</span>
+								</a>
+							</li>
+							
+                        </ul>
+                        <div class=" d-block d-md-none">
+                        	<label for="gbn"><span class="sr-only">구분</span></label>
+                            <select class="selectpicker" onChange="siteMoveTab(this.value, $(this).find('option:selected').data('value1'))" id="gbn">
+                                <option value="/oprut/indexMain.do" data-value1="01" title="공개채용" >공개채용</option>
+                                <option value="/crrut/indexMain.do" data-value1="02" title="경력채용">경력채용</option>
+                                <option value="/spcsv/indexMain.do" data-value1="SPC1" title="경찰">경찰</option>
+                                <option value="/spcsv/indexMain2.do" data-value1="SPC2" title="해양경찰">해양경찰</option>
+                                <option value="/spcsv/indexMain3.do" data-value1="SPC3" title="소방">소방</option>
+                                <option value="/crrut/indexMain2.do" data-value1="op" title="개방형/대체인력" >개방형/대체인력</option>
+                            </select>
+                        </div>
+                    </div> 
+                    <div class="top-member src">
+                      	
+						
+                            <div class="d-flex align-items-center">
+                            	<a class="btn btn-signin" href="javascript:memberJoin('/rccom/ComMmMbrJoinIndvInfoAgre.do','01')">회원가입</a>
+                            	<a class="btn btn-login" href="javascript:login('/rccom/selectComMmLgnSimpleCert.do','01','prod');">로그인</a>
+                        	</div>
+                        
+                    </div>
+                    <button class="navbar-toggler d-flex d-lg-none" type="button" data-toggle="collapse" data-target="#navigation" aria-controls="navigation" aria-expanded="false" aria-label="Toggle navigation">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                    <a class="navbar-toggler sitemap" href="/oprut/sitemap.do">
+                        <span class="navbar-toggler-icon" aria-label="전체메뉴"><span class="sr-only">사이트맵</span></span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <nav class="navbar navbar-expand-lg navbar-custom" role="navigation">
+        <div class="collapse navbar-collapse navigation custom-scroll y-scroll" id="navigation">
+            <button class="navbar-toggler d-flex d-lg-none" type="button" data-toggle="collapse" data-target="#navigation" aria-controls="navigation" aria-expanded="true" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+           	<div class="top-member"></div>
+            <ul class="nav navbar-nav">
+                <li class="nav-item dropdown">
+                    <!-- <a class="nav-link" href="/oprut/RpaRpTestPbancLst.do">시험안내</a> -->
+                    <span class="nav-link">시험안내</span>
+                    <ul class="nav-sub dropdown-menu">
+                        <li><a class="sub-link" href="/oprut/RpaRpTestPbancLst.do">시험공고</a></li>
+                        <li><a class="sub-link" href="/rccom/ComBbNtcMttrLst.do">시스템 공지사항</a></li>
+                        <li><a class="sub-link" href="/rccom/ComBbTestDtlSchdlLst.do">시험별 상세일정</a></li>
+                        <li><a class="sub-link" href="/rccom/ComBbRcrutTestSnthsGdFaqLst.do">채용시험종합안내(FAQ)</a></li>
+                        <li><a class="sub-link" href="/oprut/ComBbRcptQlfcSfdgView.do">지원자격 자가진단</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item dropdown">
+                    <!-- <a class="nav-link" href="/oprut/AppApAplfSbmsnAplfRcptGd.do">원서접수</a> -->
+                    <span class="nav-link">원서접수</span>
+                    <ul class="nav-sub dropdown-menu">
+                        <li><a class="sub-link" href="/oprut/AppApAplfSbmsnAplfRcptGd.do">응시원서 제출</a></li>
+                        <li><a class="sub-link" href="/oprut/AppApPbancList.do">원서접수내역</a></li>
+                        <!-- <a class="sub-link" href="/oprut/MypMpPbancLst.do">응시원서 확인</a> -->		<!-- srhan. 20250404. 박이사님. 소스가 두벌이라 자꾸 문제가 생기니까 안정될 때까지 한쪽으로 이동시키기 -->
+                        <li><a class="sub-link" href="/oprut/AppApPbancList.do">응시료 결제</a></li>
+                        <li><a class="sub-link" href="/oprut/AppApAdtnRegIdntyGd.do">가산점 등록안내</a></li>
+                        <li><a class="sub-link" href="/oprut/AppApAdtnRegIdnty.do">가산점 등록/확인</a></li>
+                        <li><a class="sub-link" href="/oprut/AppApAplfSbmsnFrlanAddReg.do">한국사/영어/외국어<span class="d-inline d-md-block">&nbsp;</span>추가등록</a></li>
+                        <li><a class="sub-link" href="/oprut/AppApAplfSbmsnFrlanPrfmIdnty.do">한국사/영어/외국어<span class="d-inline d-md-block">&nbsp;</span>성적확인</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item dropdown">
+                    <!-- <a class="nav-link" href="/oprut/EvmArPrblmCransGdLst.do">시험문제/정답</a> -->
+                    <span class="nav-link">시험문제/정답</span>
+                    <ul class="nav-sub dropdown-menu">
+                        <li><a class="sub-link" href="/oprut/EvmArPrblmCransGdLst.do">문제/정답 안내</a></li>
+                        <li><a class="sub-link" href="/oprut/EvmArChcPrblmCransSbjctInqSbjctLst.do">선택형 문제/정답</a></li>
+                        <li><a class="sub-link" href="/oprut/EvmArDescriptionPrblmLst.do">서술형 문제</a></li>
+                        <li><a class="sub-link" href="/oprut/EvmArCransObjcRaisLst.do">정답 이의제기</a></li>
+                        <li><a class="sub-link" href="/oprut/EvmArSimuTestLst.do">모의고사</a></li>
+                        <li><a class="sub-link" href="/oprut/EvmArSimuTestDsctnLst.do">모의고사 내역</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item dropdown">
+                    <!-- <a class="nav-link" href="/oprut/EvmArDcmntScngInwTestAbndGd.do">면접시험/서류전형</a> -->
+                    <span class="nav-link">면접시험/서류전형</span>
+                    <ul class="nav-sub dropdown-menu">
+                        <li><a class="sub-link" href="/oprut/EvmArDcmntScngInwTestAbndGd.do">면접시험 안내</a></li>
+                        <li><a class="sub-link" href="/oprut/insertEvmArDcmntScngInwTestAbndReg.do">면접시험 포기 등록</a></li>
+                        <li><a class="sub-link" href="/oprut/EvmArDcmntScngInwTestAbndRegIdnty.do">면접시험 포기 등록확인</a></li>
+                        <li><a class="sub-link" href="/oprut/EvmArDcmntScngInwTestGroup.do">면접시험 조편성 확인</a></li>
+                        <li><a class="sub-link" href="/oprut/EvmArDcmntScngInwTestBfhdRls.do">면접시험 결과 사전 공개</a></li>
+                        <li><a class="sub-link" href="/oprut/EvmDsDcmntScngInwTestInhbtNoUtztnGuide.do">서류전형 안내</a></li>
+                        <li><a class="sub-link" href="/oprut/EvmDsDcmntScngInwTestDcmntScngReg.do">서류전형 등록</a></li>
+                        <li><a class="sub-link" href="/oprut/EvmDsDcmntScngInwTestRegIdnty.do">서류전형 등록확인</a></li>
+                        <li><a class="sub-link" href="/oprut/EvmDsDcmntScngInwTestEvdncDcmntSbmsn.do">증빙서류 제출</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item dropdown">
+                    <!-- <a class="nav-link" href="/oprut/EvmRcRcrutCandRegInfoView.do">채용후보자</a> -->
+                    <span class="nav-link">채용후보자</span>
+                    <ul class="nav-sub dropdown-menu">
+                        <li><a class="sub-link" href="/oprut/EvmRcRcrutCandRegInfoView.do">등록안내</a></li>
+                        <li><a class="sub-link" href="/oprut/EvmRcRcrutCandRegView.do">채용후보자 등록</a></li>
+                        <li><a class="sub-link" href="/oprut/EvmRcRcrutCandRegAplyIdnty.do">채용후보자 등록확인</a></li>
+                        <!-- <li><a class="sub-link" href="/oprut/EvmRcRegAbndReg.do">채용후보자포기 등록</a></li>
+						<li><a class="sub-link" href="/oprut/EvmRcRegAbndIdnty.do">채용후보자포기 등록확인</a></li> -->
+                        <li><a class="sub-link" href="/oprut/EvmRcApntmnPstpAply.do">임용유예 신청</a></li>
+                        <li><a class="sub-link" href="/oprut/EvmRcApntmnPstpAplyIdnty.do">임용유예 신청확인</a></li>
+                        <li><a class="sub-link" href="/oprut/EvmRcApntmnAbndSbmsn.do">임용포기 제출</a></li>
+                        <li><a class="sub-link" href="/oprut/EvmRcApntmnAbndSbmsnIdnty.do">임용포기 제출확인</a></li>
+                        <li><a class="sub-link" href="/oprut/EvmRcDeptBtchDcmntSbmsn.do">부처배치 서류제출</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item dropdown">
+                    <!-- <a class="nav-link" href="/oprut/StrSrGlanceTestStatsLv5.do">시험통계/자료실</a> -->
+                    <span class="nav-link">시험통계/자료실</span>
+                    <ul class="nav-sub dropdown-menu">
+                        <li><a class="sub-link" href="/oprut/StrSrGlanceTestStatsLv5.do">한 눈에 보는<span class="d-inline d-md-block">&nbsp;</span>시험통계</a></li>
+                        <!-- <a class="sub-link" href="#">한 눈에 보는 시험통계 기관별</a> -->
+                        <li><a class="sub-link" href="/oprut/StrSrTestStatsLst.do">시험별 통계</a></li>
+                        <li><a class="sub-link" href="/oprut/StrSrProofTmpltLst.do">증명/서식</a></li>
+                        <li><a class="sub-link" href="/oprut/StrSrYrTestPlanNtLst.do">연도별 시험계획</a></li>
+                        <li><a class="sub-link" href="/oprut/StrSrVdoLst.do">동영상</a></li>
+                    </ul>
+                </li>
+                <style>
+
+                </style>
+                <li class="nav-item dropdown">
+                    <!-- <a class="nav-link" href="/oprut/MypMpHome.do">마이페이지</a> -->
+                    <span class="nav-link">마이페이지</span>
+                    <ul class="nav-sub dropdown-menu">
+                        <!-- <li><a class="sub-link" href="/oprut/MypMpHome.do">마이홈</a></li> -->
+                        <li>
+                        	<!-- <a class="sub-link" href="/oprut/MypMpPbancLst.do">응시현황</a> -->
+                        	<a class="sub-link ssub" href="javascript:void(0);" data-link="/oprut/MypMpPbancLst.do">응시현황
+                        		<i class="icon-xs fa fa-angle-down ml8" style="line-height: 20px;"></i>
+                        	</a>
+                        	<div class="ssub-wrap">
+	                        	<ul class="nav-ssub oprut">
+	                                <li><a href="/oprut/MypMpPbancLst.do">원서접수 내역</a></li>
+	                                <li><a href="/oprut/MypMpPassPrfmInqList.do">합격/성적 조회</a></li>
+	                                <li><a href="/oprut/MypMpPrfmBfhdRlsObjcRaisList.do">성적사전공개/이의제기</a></li>
+	                                <li><a href="/oprut/MypMpTh2AnshtPrslAply.do">답안지 열람신청</a></li>
+	                            </ul>
+                        	</div>
+                        </li>
+                        <li><a class="sub-link" href="/oprut/MypMpEnglFrlanBfhdRegGd.do">어학성적 사전등록</a></li>
+                        <li><a class="sub-link" href="/oprut/MypMpCnvPvsnBfhdAplyView.do">편의제공 사전신청</a></li>
+                        <!-- <li><a class="sub-link" href="/oprut/MypMpAexmDataMngLsitroMngLst.do">응시자료 관리</a></li> -->
+                        <li><a class="sub-link" href="/oprut/MypMpItrstPbancPbancLst.do">관심공고</a></li>
+                        <li><a class="sub-link" href="/oprut/MypMpEvdncDcmntSbmsnLst.do">증빙/소명자료 제출</a></li>
+                        <!-- <a class="sub-link" href="/oprut/MypMpMyInqrDsctnLst.do">나의 문의내역</a> -->
+                        
+                    </ul>
+                </li>
+            </ul>
+            <a class="btn-sitemap" href="/oprut/sitemap.do"><span>전체보기</span></a>
+        </div>
+    </nav>
+</header>
+<!-- end header -->
+<aside class="sns-wrap">
+    <a id="back_to_top" class="scroll-top-arrow" href="javascript:void(0);"><i class="ti-arrow-up"></i><span class="sr-only">위로</span></a>
+</aside>
+
+
+
+
+
+
+
+
+
+<script type="text/javascript">
+	/*
+	 *
+	 *  @MenuPath 	시험안내 > 시험공고
+	 *  @FileName	rpaRp01001M.jsp
+	 *  @Creator		srhan
+	 *  @CreateDate	2024.12.30
+	 *  @Version		1.0
+	 *  @Description	시험별 상세일정 페이지
+	 *		 		
+	 *  
+	 ************** 소스 수정 이력 **********************************************
+	 *    Date          Modifier            Description
+	 *******************************************************************************
+	 *  2025.01.03      srhan				관심등록 
+	 *******************************************************************************
+	 */
+	$(function() {
+		// 관심시험 등록 여부 (공채는 경채와 다르게 한 번에 하나의 시험만 관심시험으로 등록 가능)
+		$("a[name='regYn']").each(function(idx) {
+			/*
+			var regYn = $(this).val();
+			if(regYn == 'Y'){
+				$("#regYnChk").val(regYn);
+			}
+			 */
+			if ($(this).hasClass('active')) {
+				$("#regYnChk").val('Y');
+			}
+		});
+
+		$(document).on(
+				'click',
+				'.btn-star',
+				function() {
+					let regState = 1; // 1:등록, 2:등록취소, 3:해제, 4:해제취소				
+					if (!$(this).hasClass("active")) { // 기본 이벤트 동작 못 막음. 체크안된 상태가 여기로 들어와서 ! 붙임
+						// 해제(체크 된 상태에서 클릭됨) 
+						$(this).addClass("active");
+
+						let pstId = $(this).parent().parent().parent()
+								.parent().children()[0].innerHTML;
+						let testNm = $(this).parent().parent().parent()
+								.parent().children()[1].innerHTML;
+						let enfcYr = $(this).parent().parent().parent()
+								.parent().children()[2].innerHTML;
+						let testCd = $(this).parent().parent().parent()
+								.parent().children()[3].innerHTML;
+						let testRnd = $(this).parent().parent().parent()
+								.parent().children()[4].innerHTML;
+						regState = fn_delete_bookmark(enfcYr, testCd, testRnd,
+								testNm);
+					} else {
+						// 등록 (체크안된 상태에서 클릭됨)
+						$(this).removeClass("active");
+						let pstId = $(this).parent().parent().parent()
+								.parent().children()[0].innerHTML;
+						let testNm = $(this).parent().parent().parent()
+								.parent().children()[1].innerHTML;
+						let enfcYr = $(this).parent().parent().parent()
+								.parent().children()[2].innerHTML;
+						let testCd = $(this).parent().parent().parent()
+								.parent().children()[3].innerHTML;
+						let testRnd = $(this).parent().parent().parent()
+								.parent().children()[4].innerHTML;
+						regState = fn_regist_bookmark(enfcYr, testCd, testRnd,
+								testNm);
+					}
+					if (regState == 1) { // 등록
+						$(this).addClass("active");
+						$("#regYnChk").val('Y');
+					} else if (regState == 2) { // 등록 취소
+						$(this).removeClass("active");
+					} else if (regState == 3) { // 해제
+						$(this).removeClass("active");
+						$("#regYnChk").val(''); // 관심공고가 등록되어 있는지 판단하는 flag
+					} else if (regState == 4) { // 해제 취소
+						$(this).addClass("active");
+					}
+					return false;
+				});
+	});
+
+	function fn_init() {
+		$("#sGubun").val('');
+		$("#sKeyword").val('');
+
+		$("#enfcYr").val('');
+		$("#rcrutInstCd").val('');
+		$("#testCd").val('');
+
+		$("#hdn_curr_page").val(1);
+
+		var frm = $("#frm1");
+		frm.attr("action", "/oprut/RpaRpTestPbancLst.do;jsessionid=HzK-p7TIcCTUlQf55E_Q5ny_6plN2d1hZqyq06_8.rcp-oprut02");
+		frm.submit();
+	}
+
+	function fn_search() {
+		$("#hdn_curr_page").val(1);
+		var frm = $("#frm1");
+		frm.attr("action", "/oprut/RpaRpTestPbancLst.do;jsessionid=HzK-p7TIcCTUlQf55E_Q5ny_6plN2d1hZqyq06_8.rcp-oprut02");
+		frm.submit();
+	}
+
+	function goPage(values) {
+		var frm = $("#frm1");
+		frm.attr("action", "/oprut/RpaRpTestPbancLst.do;jsessionid=HzK-p7TIcCTUlQf55E_Q5ny_6plN2d1hZqyq06_8.rcp-oprut02");
+		$("#hdn_curr_page").val(values);
+		frm.submit();
+	}
+
+	/**
+	 * fn_regist_bookmark : 관심 시험 등록
+	 * @return : N/A
+	 * @example : fn_regist_bookmark('2024', '28', 15, '5급 민간경력자 일괄채용시험')
+	 */
+	function fn_regist_bookmark(enfcYr, testCd, testRnd, testNm) {
+		let regState = 1;
+		var confirmTxt = "";
+		if ($("#regYnChk").val() == "Y") {
+			confirmTxt = "이미 선택한 시험이 있습니다. [" + enfcYr + "년도 " + testNm
+					+ "]으로 변경하시겠습니까?";
+		} else {
+			confirmTxt = "[" + enfcYr + "년도 " + testNm
+					+ "] 을 관심 시험으로 등록하시겠습니까?";
+		}
+
+		if (confirm(confirmTxt)) {
+			$.ajax({
+				type : "POST",
+				url : "/oprut/MypMpItrstPbancPbancIns.do",
+				//data : $("#frm1").serialize(),
+				data : {
+					"enfcYr" : enfcYr,
+					"testCd" : testCd,
+					"testRnd" : testRnd
+				},
+				success : function(jdata) {
+					if (jdata.resultCd == "S") {
+						alert(jdata.resultMsg);
+						//$(this).addClass("active");	// 아래줄에서 fn_init() 하면서 새로고침이 되며 관심공고 btn-star도 DB 데이터로 상태가 갱신되기 때문에 따로 처리하지 않아도 됨.
+						regState = 1;
+						fn_init();
+					} else {
+						regState = 2;
+						alert(jdata.resultMsg);
+					}
+				},
+				error : function() {
+					alert("데이터 불러오는 중에 오류가 발생하였습니다.");
+					return 2;
+				}
+			});
+		} else {
+			regState = 2;
+		}
+		return regState;
+	}
+
+	/**
+	 * fn_delete_bookmark : 관심 시험 해제
+	 * @return : N/A
+	 * @example : fn_delete_bookmark('2024', '28', 15, '5급 민간경력자 일괄채용시험')
+	 */
+	function fn_delete_bookmark(enfcYr, testCd, testRnd, testNm) {
+		let regState = 3;
+		if (confirm("관심 시험 [" + testNm + "] 을 해제하시겠습니까?")) {
+
+			$.ajax({
+				type : "POST",
+				url : "/oprut/MypMpItrstPbancPbancDel.do",
+				data : {
+					"enfcYr" : enfcYr,
+					"testCd" : testCd,
+					"testRnd" : testRnd
+				},
+				success : function(jdata) {
+					if (jdata.resultCd == "S") {
+						regState = 3;
+						fn_init();
+					} else {
+						regState = true;
+						alert(jdata.resultMsg);
+					}
+				},
+				error : function() {
+					alert("데이터 불러오는 중에 오류가 발생하였습니다.");
+					return 4;
+				}
+			});
+		} else {
+			regState = 4;
+		}
+		return regState;
+	}
+</script>
+<main id="container">
+	<section class="breadcrumb-wrap border-top">
+		<article class="container">
+			<div class="breadcrumb">
+				<a href="/oprut/indexMain.do" class="breadcrumb-item home" title="홈으로">Home</a>
+				<span class="breadcrumb-item" title="시험안내">시험안내</span>
+				<div class="dropdown" title="공지사항">
+					<a class="breadcrumb-item dropdown-toggle" data-toggle="dropdown" aria-expanded="false" href="#">시험공고</a>
+					<ul class="dropdown-menu" id="breadcrumb_sub">
+						<li><a class="dropdown-item active" href="/oprut/RpaRpTestPbancLst.do">시험공고</a></li>
+						<li><a class="dropdown-item" href="/rccom/ComBbNtcMttrLst.do">공지사항</a></li>
+						<li><a class="dropdown-item" href="/rccom/ComBbTestDtlSchdlLst.do">시험별 상세일정</a></li>
+						<li><a class="dropdown-item" href="/rccom/ComBbRcrutTestSnthsGdFaqLst.do">채용시험종합안내(FAQ)</a></li>
+						<li><a class="dropdown-item" href="/oprut/ComBbRcptQlfcSfdgView.do">지원자격 자가진단</a></li>
+					</ul>
+				</div>
+			</div>
+		</article>
+	</section>
+	<section class="content sub-content show">
+		<nav class="nav-left show" id="nav_left">
+			
+
+
+
+
+
+
+
+<script>
+</script>
+
+			<button class="collapse-btn" data-toggle="" data-target="#nav_left" data-parent=".sub-content" data-show="숨김" data-hide="펼침"></button>
+			
+            <h3 class="nl-title" id="title">시험안내</h3>
+            <ul class="depth-01">
+            
+                <li>
+                	
+	                		<a class="sub-link active" href="/oprut/RpaRpTestPbancLst.do" id="noticeExam">시험공고</a>
+	                
+                    		<a class="sub-link" href="/rccom/ComBbNtcMttrLst.do" id="noticeMain">시스템 공지사항</a>
+                    
+                    		<a class="sub-link" href="/rccom/ComBbTestDtlSchdlLst.do" id="examDtlSchedule">시험별 상세일정</a>
+                    
+                    		<a class="sub-link" href="/rccom/ComBbRcrutTestSnthsGdFaqLst.do" id="faq">FAQ</a>
+                    
+                    		<a class="sub-link" href="/oprut/ComBbRcptQlfcSfdgView.do" id="selftest">지원자격 자가진단</a>	
+                    
+                </li>
+            </ul>
+            <div class="m-banner font-omni">
+            	<a class="bn-wrap lang" href="/task/GcuDnLnguPrfmBfhdRegLst.do" target="_blank" title="어학성적 사전등록">
+					<div class="icon"></div>
+					<div class="text">
+						어학성적 <strong class="d-block d-xl-inline">사전등록</strong>
+					</div>
+				</a>
+            	<a class="bn-wrap local" href="https://local.gosi.go.kr" target="_blank" title="지방공무원 원서접수">
+					<div class="icon"></div>
+					<div class="text">
+						지방공무원 <strong class="d-block d-xl-inline">원서접수</strong>
+					</div>
+				</a>
+                <a class="bn-wrap cert"  href="https://www.gov.kr/mw/AA020InfoCappView.do?CappBizCD=15400000001" target="_blank" title="합격증명서 교부">
+                    <div class="icon"></div>
+                    <div class="text">
+						합격증명서 <strong class="d-block d-xl-inline">교부</strong>
+                    </div>
+                </a>
+            </div>
+		</nav>
+		<div id="nav_content">
+			<div class="container">
+				<!-- content start -->
+				<h3 class="title tit-main">시험공고</h3>
+				<!-- list sort -->
+				<form autocomplete="off"  id="frm1" name="frm1" method="post">
+					<input type="hidden" id="hdn_curr_page" name="hdn_curr_page" value="1">
+					<!-- <input type="hidden" id="pstId" name="pstId"> -->
+					<input type="hidden" id="pstId">
+					<div class="mt-4">
+					<label for="testCd" class="sr-only">시험종류 선택</label>
+					<label for="sGubun" class="sr-only">검색구분 선택</label>
+					<label for="sKeyword" class="sr-only">검색어 입력</label>
+					<div class="row justify-content-end">
+						<div class="col-lg-8">
+							<div class="row">
+								<div class="col-lg-2 col-md-2 col-6">
+									<select class="form-control custom-select d-block h-100" id="testCd" name="testGrpCd" title="시험명">
+										<option value="">시험구분</option>
+										
+											<option value="EXAM01" >5급 공채.외교관후보자</option>
+										
+											<option value="EXAM02" >7급 공채</option>
+										
+											<option value="EXAM03" >9급 공채</option>
+										
+											<option value="EXAM14" >계리직</option>
+										
+											<option value="EXAM13" >기상직</option>
+										
+											<option value="EXAM08" >기타 경채 시험</option>
+										
+											<option value="EXAM04" >민간경력자 채용</option>
+										
+											<option value="EXAM05" >시간선택제 채용</option>
+										
+											<option value="ALL" >일반</option>
+										
+											<option value="EXAM11" >제2회 지방직공무원 시험</option>
+										
+											<option value="EXAM06" >중증장애인 채용</option>
+										
+											<option value="EXAM07" >지역인재 선발</option>
+										
+									</select>
+								</div>
+								<div class="col-lg-2 col-md-2 col-6 ">
+									<select class="form-control custom-select d-block h-100" id="sGubun" name="sGubun">
+										<option value="">전체</option>
+										<option value="sTitle" >제목</option>
+										<option value="sContent" >내용</option>
+									</select>
+								</div>
+								<div class="col-lg-8 col-md-8 mt-2 m-md-0">
+									<div class="d-flex">
+										<div class="flex-fill">
+											<input type="text" id="sKeyword" name="sKeyword" class="form-control d-block" placeholder="검색어를 입력해 주세요" value="">
+										</div>
+										<div class="d-flex justify-content-end">
+											<a class="btn bg-skin2 text-wh ml-1" title="검색" href="javascript:fn_search();">
+												<span class="d-none d-sm-inline">검색 </span>
+												<i class="ti ti-search"></i>
+											</a>
+											<a class="btn bg-gray-m border-gray ml-1" title="초기화" href="javascript:fn_init();">
+												<span class="d-none d-sm-inline">초기화 </span>
+												<i class="ti ti-reload"></i>
+											</a>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				</form>
+				<!-- list -->
+				<div class="mt-4">
+					<div class="table text-center table-custom table-res table-form h6">
+						<ul class="thead">
+							<li class="num" id="num1">No</li>
+							<li style='width:250px;' id="num2">시험구분</li>
+							<li class="subj text-center" id="subj1">공고명</li>
+							<li class="datetime" id="datetime1">게시일</li>
+						</ul>
+						<div class="tbody">
+							
+								<ul class="tbody overflow-hidden">
+									<li style='display: none;'>4984</li>
+									<li style='display: none;'>2027년도 공직적격성평가(PSAT) 시험계획 공고</li>
+									<li class="num" id=num1_0 aria-labelledby="num1 num1_0">1</li>
+									<li data-title="시험종류" aria-labelledby="num2 num2_0">
+										<div id=num2_0>일반</div>
+									</li>
+									<li class="text-left subj">
+										<div class="d-flex justify-content-between">
+											<div>
+												<a href="javascript:void(0);" onclick="com_postMovePage('/oprut/RpaRpTestPbancDtl.do;jsessionid=HzK-p7TIcCTUlQf55E_Q5ny_6plN2d1hZqyq06_8.rcp-oprut02','pstId=4984&testGrpCd=&sGubun=&sKeyword=')"
+													id=subj1_0_1 aria-labelledby="subj1 subj1_0_1">
+													2027년도 공직적격성평가(PSAT) 시험계획 공고
+													
+												</a>
+											</div>
+											<div>
+											</div>
+										</div>
+									</li>
+									<li class="datetime" data-title="게시일" id=datetime1_0 aria-labelledby="datetime1 datetime1_0">
+										<div>
+											
+											
+											2026-11-05
+										</div>
+									</li>
+								</ul>
+							
+								<ul class="tbody overflow-hidden">
+									<li style='display: none;'>4836</li>
+									<li style='display: none;'>2026년도 국가공무원 공개경쟁채용시험 등 계획 공고</li>
+									<li class="num" id=num1_1 aria-labelledby="num1 num1_1">2</li>
+									<li data-title="시험종류" aria-labelledby="num2 num2_1">
+										<div id=num2_1>일반</div>
+									</li>
+									<li class="text-left subj">
+										<div class="d-flex justify-content-between">
+											<div>
+												<a href="javascript:void(0);" onclick="com_postMovePage('/oprut/RpaRpTestPbancDtl.do;jsessionid=HzK-p7TIcCTUlQf55E_Q5ny_6plN2d1hZqyq06_8.rcp-oprut02','pstId=4836&testGrpCd=&sGubun=&sKeyword=')"
+													id=subj1_1_1 aria-labelledby="subj1 subj1_1_1">
+													2026년도 국가공무원 공개경쟁채용시험 등 계획 공고
+													
+												</a>
+											</div>
+											<div>
+											</div>
+										</div>
+									</li>
+									<li class="datetime" data-title="게시일" id=datetime1_1 aria-labelledby="datetime1 datetime1_1">
+										<div>
+											
+											
+											2026-01-02
+										</div>
+									</li>
+								</ul>
+							
+								<ul class="tbody overflow-hidden">
+									<li style='display: none;'>4835</li>
+									<li style='display: none;'>2026년도 국가공무원 공채·경채 및 외교관후보자 선발시험 장애인 등 응시자 편의제공 안내</li>
+									<li class="num" id=num1_2 aria-labelledby="num1 num1_2">3</li>
+									<li data-title="시험종류" aria-labelledby="num2 num2_2">
+										<div id=num2_2>일반</div>
+									</li>
+									<li class="text-left subj">
+										<div class="d-flex justify-content-between">
+											<div>
+												<a href="javascript:void(0);" onclick="com_postMovePage('/oprut/RpaRpTestPbancDtl.do;jsessionid=HzK-p7TIcCTUlQf55E_Q5ny_6plN2d1hZqyq06_8.rcp-oprut02','pstId=4835&testGrpCd=&sGubun=&sKeyword=')"
+													id=subj1_2_1 aria-labelledby="subj1 subj1_2_1">
+													2026년도 국가공무원 공채·경채 및 외교관후보자 선발시험 장애인 등 응시자 편의제공 안내
+													
+												</a>
+											</div>
+											<div>
+											</div>
+										</div>
+									</li>
+									<li class="datetime" data-title="게시일" id=datetime1_2 aria-labelledby="datetime1 datetime1_2">
+										<div>
+											
+											
+											2026-01-02
+										</div>
+									</li>
+								</ul>
+							
+								<ul class="tbody overflow-hidden">
+									<li style='display: none;'>4989</li>
+									<li style='display: none;'>2026년도 전국 지역인재 9급 수습직원 선발시험서류전형 합격자 명단 및 면접시험 일시·장소 등 공고</li>
+									<li class="num" id=num1_3 aria-labelledby="num1 num1_3">4</li>
+									<li data-title="시험종류" aria-labelledby="num2 num2_3">
+										<div id=num2_3>지역인재 선발</div>
+									</li>
+									<li class="text-left subj">
+										<div class="d-flex justify-content-between">
+											<div>
+												<a href="javascript:void(0);" onclick="com_postMovePage('/oprut/RpaRpTestPbancDtl.do;jsessionid=HzK-p7TIcCTUlQf55E_Q5ny_6plN2d1hZqyq06_8.rcp-oprut02','pstId=4989&testGrpCd=&sGubun=&sKeyword=')"
+													id=subj1_3_1 aria-labelledby="subj1 subj1_3_1">
+													2026년도 전국 지역인재 9급 수습직원 선발시험서류전형 합격자 명단 및 면접시험 일시·장소 등 공고
+													
+												</a>
+											</div>
+											<div>
+											</div>
+										</div>
+									</li>
+									<li class="datetime" data-title="게시일" id=datetime1_3 aria-labelledby="datetime1 datetime1_3">
+										<div>
+											
+											
+											2026-11-19
+										</div>
+									</li>
+								</ul>
+							
+								<ul class="tbody overflow-hidden">
+									<li style='display: none;'>4988</li>
+									<li style='display: none;'>2026년도 국가공무원 5·7급 민간경력자 일괄채용 면접시험 결과 사전 공개 및 증빙서류 제출 안내</li>
+									<li class="num" id=num1_4 aria-labelledby="num1 num1_4">5</li>
+									<li data-title="시험종류" aria-labelledby="num2 num2_4">
+										<div id=num2_4>민간경력자 채용</div>
+									</li>
+									<li class="text-left subj">
+										<div class="d-flex justify-content-between">
+											<div>
+												<a href="javascript:void(0);" onclick="com_postMovePage('/oprut/RpaRpTestPbancDtl.do;jsessionid=HzK-p7TIcCTUlQf55E_Q5ny_6plN2d1hZqyq06_8.rcp-oprut02','pstId=4988&testGrpCd=&sGubun=&sKeyword=')"
+													id=subj1_4_1 aria-labelledby="subj1 subj1_4_1">
+													2026년도 국가공무원 5·7급 민간경력자 일괄채용 면접시험 결과 사전 공개 및 증빙서류 제출 안내
+													
+												</a>
+											</div>
+											<div>
+											</div>
+										</div>
+									</li>
+									<li class="datetime" data-title="게시일" id=datetime1_4 aria-labelledby="datetime1 datetime1_4">
+										<div>
+											
+											
+											2026-11-18
+										</div>
+									</li>
+								</ul>
+							
+								<ul class="tbody overflow-hidden">
+									<li style='display: none;'>4987</li>
+									<li style='display: none;'>2026년도 국가공무원 7급 공개경쟁채용 면접시험 세부일정 및 응시자 준수사항 공고</li>
+									<li class="num" id=num1_5 aria-labelledby="num1 num1_5">6</li>
+									<li data-title="시험종류" aria-labelledby="num2 num2_5">
+										<div id=num2_5>7급 공채</div>
+									</li>
+									<li class="text-left subj">
+										<div class="d-flex justify-content-between">
+											<div>
+												<a href="javascript:void(0);" onclick="com_postMovePage('/oprut/RpaRpTestPbancDtl.do;jsessionid=HzK-p7TIcCTUlQf55E_Q5ny_6plN2d1hZqyq06_8.rcp-oprut02','pstId=4987&testGrpCd=&sGubun=&sKeyword=')"
+													id=subj1_5_1 aria-labelledby="subj1 subj1_5_1">
+													2026년도 국가공무원 7급 공개경쟁채용 면접시험 세부일정 및 응시자 준수사항 공고
+													
+												</a>
+											</div>
+											<div>
+											</div>
+										</div>
+									</li>
+									<li class="datetime" data-title="게시일" id=datetime1_5 aria-labelledby="datetime1 datetime1_5">
+										<div>
+											
+											
+											2026-11-16
+										</div>
+									</li>
+								</ul>
+							
+								<ul class="tbody overflow-hidden">
+									<li style='display: none;'>4986</li>
+									<li style='display: none;'>2027년도 우정9급(계리) 공무원 공개경쟁채용시험 일정 등 사전 공고</li>
+									<li class="num" id=num1_6 aria-labelledby="num1 num1_6">7</li>
+									<li data-title="시험종류" aria-labelledby="num2 num2_6">
+										<div id=num2_6>계리직</div>
+									</li>
+									<li class="text-left subj">
+										<div class="d-flex justify-content-between">
+											<div>
+												<a href="javascript:void(0);" onclick="com_postMovePage('/oprut/RpaRpTestPbancDtl.do;jsessionid=HzK-p7TIcCTUlQf55E_Q5ny_6plN2d1hZqyq06_8.rcp-oprut02','pstId=4986&testGrpCd=&sGubun=&sKeyword=')"
+													id=subj1_6_1 aria-labelledby="subj1 subj1_6_1">
+													2027년도 우정9급(계리) 공무원 공개경쟁채용시험 일정 등 사전 공고
+													
+												</a>
+											</div>
+											<div>
+											</div>
+										</div>
+									</li>
+									<li class="datetime" data-title="게시일" id=datetime1_6 aria-labelledby="datetime1 datetime1_6">
+										<div>
+											
+											
+											2026-11-11
+										</div>
+									</li>
+								</ul>
+							
+								<ul class="tbody overflow-hidden">
+									<li style='display: none;'>4985</li>
+									<li style='display: none;'>2027년도 국가공무원 공개경쟁채용시험 등 일정 공고</li>
+									<li class="num" id=num1_7 aria-labelledby="num1 num1_7">8</li>
+									<li data-title="시험종류" aria-labelledby="num2 num2_7">
+										<div id=num2_7>일반</div>
+									</li>
+									<li class="text-left subj">
+										<div class="d-flex justify-content-between">
+											<div>
+												<a href="javascript:void(0);" onclick="com_postMovePage('/oprut/RpaRpTestPbancDtl.do;jsessionid=HzK-p7TIcCTUlQf55E_Q5ny_6plN2d1hZqyq06_8.rcp-oprut02','pstId=4985&testGrpCd=&sGubun=&sKeyword=')"
+													id=subj1_7_1 aria-labelledby="subj1 subj1_7_1">
+													2027년도 국가공무원 공개경쟁채용시험 등 일정 공고
+													
+												</a>
+											</div>
+											<div>
+											</div>
+										</div>
+									</li>
+									<li class="datetime" data-title="게시일" id=datetime1_7 aria-labelledby="datetime1 datetime1_7">
+										<div>
+											
+											
+											2026-11-05
+										</div>
+									</li>
+								</ul>
+							
+								<ul class="tbody overflow-hidden">
+									<li style='display: none;'>4975</li>
+									<li style='display: none;'>2026년도 국가공무원 9급 공채 채용후보자(추가) 부처배치 안내</li>
+									<li class="num" id=num1_8 aria-labelledby="num1 num1_8">9</li>
+									<li data-title="시험종류" aria-labelledby="num2 num2_8">
+										<div id=num2_8>9급 공채</div>
+									</li>
+									<li class="text-left subj">
+										<div class="d-flex justify-content-between">
+											<div>
+												<a href="javascript:void(0);" onclick="com_postMovePage('/oprut/RpaRpTestPbancDtl.do;jsessionid=HzK-p7TIcCTUlQf55E_Q5ny_6plN2d1hZqyq06_8.rcp-oprut02','pstId=4975&testGrpCd=&sGubun=&sKeyword=')"
+													id=subj1_8_1 aria-labelledby="subj1 subj1_8_1">
+													2026년도 국가공무원 9급 공채 채용후보자(추가) 부처배치 안내
+													
+												</a>
+											</div>
+											<div>
+											</div>
+										</div>
+									</li>
+									<li class="datetime" data-title="게시일" id=datetime1_8 aria-labelledby="datetime1 datetime1_8">
+										<div>
+											
+											
+											2026-11-03
+										</div>
+									</li>
+								</ul>
+							
+								<ul class="tbody overflow-hidden">
+									<li style='display: none;'>4982</li>
+									<li style='display: none;'>2026년도 국가공무원 7급 공개경쟁채용 제2차시험 합격자 중 면접시험 포기자 명단 공고</li>
+									<li class="num" id=num1_9 aria-labelledby="num1 num1_9">10</li>
+									<li data-title="시험종류" aria-labelledby="num2 num2_9">
+										<div id=num2_9>7급 공채</div>
+									</li>
+									<li class="text-left subj">
+										<div class="d-flex justify-content-between">
+											<div>
+												<a href="javascript:void(0);" onclick="com_postMovePage('/oprut/RpaRpTestPbancDtl.do;jsessionid=HzK-p7TIcCTUlQf55E_Q5ny_6plN2d1hZqyq06_8.rcp-oprut02','pstId=4982&testGrpCd=&sGubun=&sKeyword=')"
+													id=subj1_9_1 aria-labelledby="subj1 subj1_9_1">
+													2026년도 국가공무원 7급 공개경쟁채용 제2차시험 합격자 중 면접시험 포기자 명단 공고
+													
+												</a>
+											</div>
+											<div>
+											</div>
+										</div>
+									</li>
+									<li class="datetime" data-title="게시일" id=datetime1_9 aria-labelledby="datetime1 datetime1_9">
+										<div>
+											
+											
+											2026-11-02
+										</div>
+									</li>
+								</ul>
+							
+						</div>
+					</div>
+					
+				</div>
+				<div class="mt-5 text-center">
+					<ul class="pagination d-inline-flex mx-auto">
+						<li class="page-item first"><a href="#" class="page-link first" title="첫페이지" onclick="goPage(1); return false;">처음</a></li><li class="page-item prev"><a href="#" class="page-link prev" title="이전페이지" onclick="goPage(1); return false;">이전</a></li><li class="page-item active"><a class="page-link active">1</a></li><li class="page-item"><a href="#mpm" onclick="goPage(2); return false;" class="page-link">2</a></li><li class="page-item"><a href="#mpm" onclick="goPage(3); return false;" class="page-link">3</a></li><li class="page-item"><a href="#mpm" onclick="goPage(4); return false;" class="page-link">4</a></li><li class="page-item"><a href="#mpm" onclick="goPage(5); return false;" class="page-link">5</a></li><li class="page-item"><a href="#mpm" onclick="goPage(6); return false;" class="page-link">6</a></li><li class="page-item"><a href="#mpm" onclick="goPage(7); return false;" class="page-link">7</a></li><li class="page-item"><a href="#mpm" onclick="goPage(8); return false;" class="page-link">8</a></li><li class="page-item"><a href="#mpm" onclick="goPage(9); return false;" class="page-link">9</a></li><li class="page-item"><a href="#mpm" onclick="goPage(10); return false;" class="page-link">10</a></li><li class="page-item next"><a href="#" class="page-link next" title="다음페이지" onclick="goPage(11); return false;">다음</a></li><li class="page-item last"><a href="#" class="page-link last" title="마지막페이지" onclick="goPage(126); return false;">끝</a></li>
+
+					</ul>
+				</div>
+				<!-- content end -->
+			</div>
+		</div>
+	</section>
+</main>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- footer START -->
+<footer id="footer">
+	<div class="f-container">
+		<section class="f-top">
+			<a href="/intro.do" class="f-logo" title="국가공무원 채용시스템">
+				<span class="sr-only">국가공무원 채용시스템</span>
+			</a>
+			<div class="select-picker-wrap">
+				<label for="site"><span class="sr-only">사이트이동</span></label>
+				<select class="selectpicker" onChange="window.open(value,'_blank');" id="site">
+					<option>관련기관 및 사이트</option>
+					<option value="http://www.mpm.go.kr" title="인사혁신처 바로가기(새창열림)">인사혁신처</option>
+					<option value="/task/csmMmLgnCert.do" title="시험위원위촉(새창열림)">시험위원</option>
+					<option value="http://www.nhi.go.kr" title="국가공무원인재개발원 바로가기(새창열림)">국가공무원인재개발원</option>
+					<option value="http://www.law.go.kr" title="국가법령정보센터 바로가기(새창열림)">국가법령정보센터</option>
+					<option value="http://www.mpm.go.kr/best_officer/" title="자랑스러운 공무원이야기 바로가기(새창열림)">자랑스러운 공무원이야기</option>
+					<option value="http://www.mois.go.kr/frt/sub/a06/b08/nationalIcon/screen.do" title="대한민국 국가상징 바로가기(새창열림)">대한민국 국가상징</option>
+					<option value="http://www.gov.kr/portal/main" title="정부24 바로가기(새창열림)">정부24</option>
+					<option value="http://www.korea.kr" title="정책브리핑 바로가기(새창열림)">정책브리핑</option>
+					<option value="http://www.youthcenter.go.kr" title="온라인 청년센터 바로가기(새창열림)">온라인 청년센터</option>
+					<option value="https://local.gosi.go.kr" title="지방자치단체 원서접수 바로가기(새창열림)">지방자치단체 원서접수</option>
+					<option value="http://www.gojobs.go.kr" title="나라일터 바로가기(새창열림)">나라일터</option>
+					<option value="/rccom/ComBbOnlnCvlcptApplicationOnslf.do" title="민원신청 및 나의 민원보기(새창열림)">민원신청 및 나의 민원보기</option>
+				</select>
+			</div>
+		</section>
+		<section class="f-center">
+			<div class="f-info-text">
+				<div class="f-information">
+					<span>(30128) 세종특별자치시 정부2청사로 13 (나성동)</span>
+					<span>정부세종2청사 17-2동 인사혁신처 정부인사디지털추진담당관실</span>
+				</div>				
+				<div class="f-information">
+					<strong>국가공무원 채용시스템 콜센터</strong>
+					<strong>1800-6634</strong>
+					<span>(유료, 평일 09시 ~ 18시, 점심시간 12시 ~ 13시)</span>
+				</div>
+			</div>
+			<ul class="f-link-go">
+				<li><a title="찾아오시는 길" href="/rccom/gosiInfoMap.do">찾아오시는 길</a></li>
+				<li><a title="업무 및 전화번호" href="/rccom/gosiInfoTel.do">업무 및 전화번호</a></li>
+				<li><a title="인사처TV" href="https://www.youtube.com/channel/UCTlXbNVlKyqLmDTqmlrdEFA" target="_blank">인사처TV</a></li>
+			</ul>
+		</section>
+		<section class="f-bottom">
+			<div class="f-link-text">
+				<a href="/rccom/PrivateInfo.do" title="개인정보처리방침" class="text-danger">개인정보처리방침</a>
+				
+				<a href="javascript:void(0);" id="comRemote" title="원격지원" >원격지원</a>
+			</div>
+			<div class="f-copyright">ⓒ Ministry of Personnel Management. All rights reserved.</div>
+		</section>
+	</div>
+</footer>
+<!-- footer END -->
+
+<div class="modal fade" id="pop_modal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered" role="document" id='modal_document'>
+        <div class="modal-content">
+            <div class="modal-body">
+                <div class="m-content"></div>
+                <iframe name="modal_iframe" id="modal_iframe" src="" title="내용 없음" frameborder="0" width="100%" height="100%" allowTransparency="true" class=""></iframe>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="alert_modal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered modal-sm" role="document">
+        <div class="modal-content">
+            <div class="modal-body">
+                <div class="m-content"></div>
+            </div>
+            <div class="modal-footer">
+                <div class="btn-group" role="group" aria-label="modalSubmit">
+                    <button type="button" class="btn bg-skin text-wh btn-confirm">확인</button>
+                    <button type="button" id="pCloseBtn" class="btn bg-gray text-wh" data-dismiss="modal">닫기</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<iframe name="hiddenframe" id="hiddenframe" src="" title="내용 없음" frameborder="0" width="0" height="0" allowTransparency="true" class="sr-only"></iframe>
+
+
+	
+	 
+	<form autocomplete="off"  method="POST" id="frm" name="frm">
+		<input type="hidden" id="siteCd" name="siteCd">
+	</form>
+	<form autocomplete="off"  method="POST" id="form99" name="form99">
+		<input type="hidden" id="siteUrl" name="siteUrl">
+		<input type="hidden" name="siteCd">
+	</form>
+	
+	<!--261103 커스텀 컨펌 모달 KYE-->
+	<div id="customConfirmModal" class="confirm-modal-wrap">
+		<div class="confirm-modal">
+			<div class="confirm-modal-cont">
+				<p id="confirmMessage"></p>
+			</div>
+			<div class="confirm-modal-btns">
+				<button id="confirmCancelBtn" class="btn btn-dark-light">취소</button>
+	            <button id="confirmOkBtn" class="btn btn-primary-solid">확인</button>
+			</div>
+		</div>
+	</div>
+
+</body>
+</html>

@@ -1,0 +1,28 @@
+
+
+<script type="text/javascript" src="/klid/kali/js/jquery.js"></script>
+<!DOCTYPE html>
+<html lang="ko" data-ng-app="sbuxNgModule">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width">
+    <title>메인 | 지방자치단체 인터넷원서접수센터</title>
+	<script type="text/javascript" src="/klid/kali/js/netfunnel.js?1796601019277"  charset="UTF-8"></script>
+	<script type="text/javascript" src="/klid/kali/js/default_skin.js?1796601019277" charset="UTF-8"></script>
+	<script type="text/javascript">
+		function go() {
+			NetFunnel_Action({action_id:'maint'},function(ev,ret){
+				$("#nfForm").submit();
+			})
+		}
+	</script>
+	</head>
+	<body onload="javascript:go();">
+		<form id="nfForm" action="/klid/main/main.do;KLID_SESSIONID=Yf5Nw_uI4W9wMfdS22Z1hC09a5PHDWYQP9Zp2aFuSCbwlxf0JJpa!1755741149!-1480983730" method="post" style="display: none;">
+			<fieldset>
+				<legend></legend>
+				<input type="hidden" id="nf_token" name="nf_token" value="a6da1b14-b22d-4181-b05c-401818adfc01" /> 
+			</fieldset>
+		</form>
+	</body>
+</html>
