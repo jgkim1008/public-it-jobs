@@ -44,3 +44,11 @@ def test_is_job_followup(R):
     assert is_job_followup("중소벤처기업부 일반임기제공무원(전산사무관) 채용시험 서류전형 합격자 및 면접전형 계획 공고", R)
     assert is_job_followup("지식재산처 전문임기제 나급(인공지능 기획) 경력경쟁채용시험 최종합격자 공고", R)
     assert not is_job_followup("국립부경대학교 한시임기제 공무원(6호, 전산) 경력경쟁채용 공고", R)
+
+
+def test_is_it_exclusion_does_not_erase_real_it_terms(R):
+    # 제외 구문(보안관, 보안요원, 보안공사)이 진짜 IT 단어를 지우면 안 된다
+    assert is_it("사이버 보안관제 요원 채용", R)
+    assert is_it("정보보안관제센터 기간제근로자 채용", R)
+    assert is_it("정보보안요원 채용", R)
+    assert is_it("정보보안공사 감리 채용", R)

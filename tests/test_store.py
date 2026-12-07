@@ -82,3 +82,20 @@ def test_prune_null_deadline_and_posted_uses_first_seen():
     keep = job("a", deadline=None, posted_at=None, first_seen="2026-10-09")
     drop = job("b", deadline=None, posted_at=None, first_seen="2026-10-08")
     assert [j.id for j in prune([keep, drop], T)] == ["a"]
+
+
+def test_count_matches_stored_jobs():
+    # 이번에 안 보였지만 유지되는 이전 공고도 포함, 삭제된 공고는 제외 → 화면 목록과 같은 수
+    kept = job("gojobs:2", src="gojobs", first_seen="2026-12-01")
+    stale = job("gojobs:3", src="gojobs", deadline="2026-10-01", first_seen="2026-09-01")
+    old = {"jobs": [kept.to_dict(), stale.to_dict()]}
+    out = merge(old, {"gojobs": FetchResult([job("gojobs:1", src="gojobs")], 10)}, T, NOW)
+    assert out["sources"]["gojobs"]["count"] == 2
+
+
+def test_currently_listed_item_is_not_pruned():
+    listed = job("gosi_local:1", src="gosi_local", kind="exam", deadline=None, posted_at="2026-08-01")
+    gone = job("gosi_local:2", src="gosi_local", kind="exam", deadline=None, posted_at="2026-08-01", first_seen="2026-08-01")
+    out = merge({"jobs": [gone.to_dict()]}, {"gosi_local": FetchResult([listed], 10)}, T, NOW)
+    assert [j["id"] for j in out["jobs"]] == ["gosi_local:1"]
+    assert out["sources"]["gosi_local"]["count"] == 1

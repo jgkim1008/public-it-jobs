@@ -6,8 +6,11 @@ export function runDate(updatedAt) {
   return (updatedAt || "").slice(0, 10);
 }
 
-export function isNew(job, updatedAt) {
-  return !!job.first_seen && job.first_seen === runDate(updatedAt);
+// NEW = 그 공고 출처의 마지막 성공 수집일에 처음 발견됨.
+// 다른 출처(예: Mac의 지방직)만 나중에 돌아도 이 출처의 NEW는 유지된다.
+export function isNew(job, sources, updatedAt) {
+  const ref = sources?.[job.source]?.last_success || updatedAt;
+  return !!job.first_seen && job.first_seen === runDate(ref);
 }
 
 export function dday(deadline, today) {

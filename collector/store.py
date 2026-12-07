@@ -9,11 +9,15 @@ DEADLINE_KEEP_DAYS = 30
 NO_DEADLINE_KEEP_DAYS = 60
 
 
-def prune(jobs: list[Job], today: date) -> list[Job]:
+def prune(jobs: list[Job], today: date, keep_ids: set[str] = frozenset()) -> list[Job]:
+    """오래된 공고 삭제. keep_ids(이번 수집에서 출처에 아직 올라와 있는 공고)는 남긴다."""
     deadline_cut = (today - timedelta(days=DEADLINE_KEEP_DAYS)).isoformat()
     posted_cut = (today - timedelta(days=NO_DEADLINE_KEEP_DAYS)).isoformat()
     kept = []
     for j in jobs:
+        if j.id in keep_ids:
+            kept.append(j)
+            continue
         if j.deadline:
             if j.deadline < deadline_cut:
                 continue
@@ -30,6 +34,7 @@ def merge(old: dict | None, results: dict[str, FetchResult | Exception], today: 
     by_id: dict[str, Job] = {d["id"]: Job.from_dict(d) for d in old.get("jobs", [])}
     sources: dict[str, dict] = dict(old.get("sources", {}))
     today_s = today.isoformat()
+    listed: set[str] = set()
 
     for name, res in results.items():
         prev = sources.get(name, {})
@@ -37,7 +42,7 @@ def merge(old: dict | None, results: dict[str, FetchResult | Exception], today: 
             sources[name] = {
                 "ok": False,
                 "raw_count": 0,
-                "count": sum(1 for j in by_id.values() if j.source == name),
+                "count": 0,  # 아래에서 저장 건수로 채움
                 "error": str(res),
                 "last_success": prev.get("last_success"),
             }
@@ -46,8 +51,11 @@ def merge(old: dict | None, results: dict[str, FetchResult | Exception], today: 
             existing = by_id.get(j.id)
             j.first_seen = (existing.first_seen if existing else None) or today_s
             by_id[j.id] = j
+            listed.add(j.id)
         sources[name] = {"ok": True, "raw_count": res.raw_count, "count": len(res.jobs), "error": None, "last_success": now_iso}
 
-    jobs = prune(list(by_id.values()), today)
+    jobs = prune(list(by_id.values()), today, keep_ids=listed)
+    for name in results:  # 화면 목록과 같은 수가 되도록 정리 후 저장 건수
+        sources[name]["count"] = sum(1 for j in jobs if j.source == name)
     jobs.sort(key=lambda j: (j.deadline or j.posted_at or "", j.id))
     return {"updated_at": now_iso, "sources": sources, "jobs": [j.to_dict() for j in jobs]}

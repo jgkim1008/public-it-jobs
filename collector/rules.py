@@ -27,17 +27,20 @@ def load_rules(path: Path) -> Rules:
     )
 
 
-def _has_keyword(text: str, kw: str) -> bool:
+def _spans(text: str, word: str) -> list[tuple[int, int]]:
     # 영문 키워드(IT, AI, SW)는 다른 영문자에 붙어 있으면(ORBIT, NAIS) 인정하지 않는다.
-    if kw.isascii():
-        return re.search(rf"(?<![A-Za-z]){re.escape(kw)}(?![A-Za-z])", text) is not None
-    return kw in text
+    pat = rf"(?<![A-Za-z]){re.escape(word)}(?![A-Za-z])" if word.isascii() else re.escape(word)
+    return [m.span() for m in re.finditer(pat, text)]
 
 
 def is_it(text: str, rules: Rules) -> bool:
-    for phrase in rules.it_exclude:
-        text = text.replace(phrase, " ")
-    return any(_has_keyword(text, k) for k in rules.it_keywords)
+    """키워드가 하나라도 있고, 그 위치가 제외 구문(예: 개발원, 보안요원) 안에 완전히 들어가지 않으면 IT."""
+    excluded = [sp for phrase in rules.it_exclude for sp in _spans(text, phrase)]
+    for kw in rules.it_keywords:
+        for start, end in _spans(text, kw):
+            if not any(es <= start and end <= ee for es, ee in excluded):
+                return True
+    return False
 
 
 def is_job_followup(title: str, rules: Rules) -> bool:

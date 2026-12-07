@@ -4,10 +4,22 @@ import { runDate, isNew, dday, parseKeywords, matchKeywords, sortJobs, splitJobs
 
 test("runDate takes KST date part", () => assert.equal(runDate("2026-12-08T07:02:11+09:00"), "2026-12-08"));
 
-test("isNew uses run date, not browser date", () => {
-  const u = "2026-12-08T07:02:11+09:00";
-  assert.equal(isNew({ first_seen: "2026-12-08" }, u), true);
-  assert.equal(isNew({ first_seen: "2026-12-07" }, u), false);
+test("isNew uses the job's source run date, not browser date", () => {
+  const sources = { alio: { last_success: "2026-12-08T07:02:11+09:00" } };
+  assert.equal(isNew({ source: "alio", first_seen: "2026-12-08" }, sources, "2026-12-08T07:02:11+09:00"), true);
+  assert.equal(isNew({ source: "alio", first_seen: "2026-12-07" }, sources, "2026-12-08T07:02:11+09:00"), false);
+});
+
+test("isNew is not reset by a later run of another source", () => {
+  // 지방직만 다음 날 새벽에 돌아도 잡알리오의 NEW는 유지
+  const sources = {
+    alio: { last_success: "2026-12-07T07:02:00+09:00" },
+    gosi_local: { last_success: "2026-12-08T06:30:00+09:00" },
+  };
+  const updatedAt = "2026-12-08T06:30:00+09:00";
+  assert.equal(isNew({ source: "alio", first_seen: "2026-12-07" }, sources, updatedAt), true);
+  assert.equal(isNew({ source: "gosi_local", first_seen: "2026-12-07" }, sources, updatedAt), false);
+  assert.equal(isNew({ source: "unknown", first_seen: "2026-12-08" }, sources, updatedAt), true); // 출처 정보 없으면 updated_at 기준
 });
 
 test("dday", () => {

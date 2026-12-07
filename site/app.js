@@ -35,7 +35,7 @@ function fmtTime(iso) {
 
 function renderHeader() {
   const { updated_at, jobs, sources } = state.data;
-  const newCount = jobs.filter(j => isNew(j, updated_at)).length;
+  const newCount = jobs.filter(j => isNew(j, sources, updated_at)).length;
   $("meta").textContent = `마지막 수집 ${fmtTime(updated_at)} · 새 공고 ${newCount}건`;
 
   const alerts = $("alerts");
@@ -76,7 +76,7 @@ function card(job, keywords, isExam) {
   const main = el("div", "card-main");
 
   const badges = el("div", "badges");
-  if (isNew(job, state.data.updated_at)) badges.append(el("span", "badge new", "NEW"));
+  if (isNew(job, state.data.sources, state.data.updated_at)) badges.append(el("span", "badge new", "NEW"));
   if (isExam) badges.append(el("span", "badge exam", "시험"));
   for (const h of hits) badges.append(el("span", "badge match", h));
   if (badges.childElementCount) main.append(badges);
