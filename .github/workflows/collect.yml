@@ -1,0 +1,74 @@
+name: collect
+
+on:
+  schedule:
+    - cron: '0 22 * * *'   # 매일 07:00 KST
+  workflow_dispatch:
+  push:                    # Mac(지방직)·화면 변경 push → 테스트 후 배포만
+    branches: [main]
+    paths: ['data/jobs.json', 'site/**']
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: collect
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: pip install -e '.[dev]'
+      - run: pytest -q
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/
+
+  collect:
+    needs: test
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: pip install -e .
+      # 지방직(local.gosi.go.kr)은 해외 IP 차단 → Mac에서 수집
+      - name: Collect and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          scripts/collect_and_push.sh python --skip gosi_local
+
+  deploy:
+    needs: [test, collect]
+    # 수집이 실패해도(모든 출처 실패) 실패 상태가 담긴 데이터를 배포해 화면에 경고가 뜨게 한다.
+    if: always() && needs.test.result == 'success' && needs.collect.result != 'cancelled'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main   # collect가 방금 push한 커밋 포함
+      - run: |
+          cp -r site _site
+          cp data/jobs.json _site/jobs.json
+          rm -f _site/package.json
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
