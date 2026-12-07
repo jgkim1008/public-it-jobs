@@ -11,6 +11,8 @@ def test_is_it_exclusions(R):
     assert not is_it("2026년 제4차 한국자활복지개발원 직원채용 공고", R)
     assert not is_it("인천도시개발공사 시설직 채용", R)
     assert not is_it("공항 보안검색요원 채용", R)
+    assert not is_it("2027년 성베드로학교 학교보안관 채용계획 공고", R)
+    assert not is_it("인천항보안공사 출입증발급 전담원 채용", R)
     assert not is_it("서울교육대학교 대학회계시설관리직(경비원) 채용 모집 공고", R)
 
 
@@ -27,3 +29,18 @@ def test_guess_career():
     assert guess_career("전문임기제공무원 경력경쟁채용시험 공고") == "경력"
     assert guess_career("신입 및 경력 채용") == "신입/경력"
     assert guess_career("직원 채용 공고") is None
+
+
+def test_is_it_ascii_keywords_need_word_boundary(R):
+    assert not is_it("경북대학교 대경ORBIT공유대학사업단 전담인력 채용공고", R)
+    assert not is_it("2026년도 NAIS-제5차 정규직(행정일반) 채용 공고", R)
+    assert is_it("IT 인프라 운영 담당 채용", R)
+    assert is_it("디지털AI교육 전담인력 채용", R)  # 한글과 붙은 AI는 인정
+
+
+def test_is_job_followup(R):
+    from collector.rules import is_job_followup
+
+    assert is_job_followup("중소벤처기업부 일반임기제공무원(전산사무관) 채용시험 서류전형 합격자 및 면접전형 계획 공고", R)
+    assert is_job_followup("지식재산처 전문임기제 나급(인공지능 기획) 경력경쟁채용시험 최종합격자 공고", R)
+    assert not is_job_followup("국립부경대학교 한시임기제 공무원(6호, 전산) 경력경쟁채용 공고", R)

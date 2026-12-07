@@ -9,13 +9,13 @@ from bs4 import BeautifulSoup
 from collector.dates import parse_date
 from collector.http import get_html
 from collector.models import FetchResult, Job, SourceError
-from collector.rules import Rules, guess_career, is_it
+from collector.rules import Rules, guess_career, is_it, is_job_followup
 from collector.text import clean
 
 SOURCE = "gojobs"
 LIST_URL = "https://www.gojobs.go.kr/apmList.do"
 VIEW_URL = "https://www.gojobs.go.kr/apmView.do?empmnsn={sn}"
-MAX_PAGES = 15
+MAX_PAGES = 30  # 하루 50건 안팎이 올라와 15쪽은 약 3일치뿐이다
 LOOKBACK_DAYS = 14
 _VIEW = re.compile(r"fn_apmView\(\s*'(\d+)'\s*,\s*'(\d+)'\s*\)")
 
@@ -60,7 +60,8 @@ def fetch(session, rules: Rules, today: date) -> FetchResult:
             break
         raw += len(rows)
         for j in rows:
-            if is_it(f"{j.title} {j.org}", rules):
+            # 기관명(과학기술정보통신부 등)은 오탐이 많아 제목만 본다.
+            if is_it(j.title, rules) and not is_job_followup(j.title, rules):
                 seen.setdefault(j.id, j)
         if all((j.posted_at or "") < cutoff for j in rows):
             break
