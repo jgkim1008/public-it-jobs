@@ -1,0 +1,62 @@
+import json
+from datetime import date
+from pathlib import Path
+
+from collector.main import parse_args, run
+from collector.models import FetchResult, Job, SourceError
+
+T = date(2026, 12, 8)
+RULES = Path(__file__).resolve().parent.parent / "config" / "rules.yml"
+
+
+def job(id):
+    return Job(id=id, source=id.split(":")[0], kind="job", org="o", title="t", url="u", posted_at="2026-12-01", deadline="2026-12-20")
+
+
+def boom(*a):
+    raise SourceError("x")
+
+
+def test_run_all_fail_returns_1(tmp_path):
+    code = run(tmp_path / "jobs.json", RULES, T, sources={"alio": boom, "gojobs": boom})
+    assert code == 1
+    assert json.loads((tmp_path / "jobs.json").read_text())["sources"]["alio"]["ok"] is False
+
+
+def test_run_partial_fail_returns_0(tmp_path):
+    def broken(*a):
+        raise RuntimeError("파서 깨짐")
+
+    good = lambda *a: FetchResult([job("alio:1")], 1)
+    assert run(tmp_path / "jobs.json", RULES, T, sources={"alio": good, "gojobs": broken}) == 0
+    data = json.loads((tmp_path / "jobs.json").read_text("utf-8"))
+    assert data["sources"]["gojobs"]["error"] == "RuntimeError: 파서 깨짐"
+
+
+def test_run_only_and_skip(tmp_path):
+    called = []
+
+    def mk(name):
+        def f(*a):
+            called.append(name)
+            return FetchResult([job(f"{name}:1")], 1)
+        return f
+
+    srcs = {n: mk(n) for n in ["alio", "gojobs", "gosi_local"]}
+    run(tmp_path / "j.json", RULES, T, sources=srcs, skip=["gosi_local"])
+    assert called == ["alio", "gojobs"]
+    called.clear()
+    run(tmp_path / "j.json", RULES, T, sources=srcs, only=["gosi_local"])
+    assert called == ["gosi_local"]
+    data = json.loads((tmp_path / "j.json").read_text())
+    assert {j["id"] for j in data["jobs"]} == {"alio:1", "gojobs:1", "gosi_local:1"}
+
+
+def test_run_only_failure_counts_only_run_sources(tmp_path):
+    good = lambda *a: FetchResult([job("alio:1")], 1)
+    assert run(tmp_path / "j.json", RULES, T, sources={"alio": good, "gosi_local": boom}, only=["gosi_local"]) == 1
+
+
+def test_parse_args():
+    a = parse_args(["--skip", "gosi_local", "--skip", "gojobs"])
+    assert a.skip == ["gosi_local", "gojobs"] and a.only is None

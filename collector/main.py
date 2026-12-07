@@ -1,0 +1,67 @@
+"""수집 실행: python -m collector.main [--only NAME] [--skip NAME]"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from datetime import date
+from pathlib import Path
+
+from collector.dates import now_kst_iso, today_kst
+from collector.http import make_session
+from collector.models import SourceError
+from collector.rules import load_rules
+from collector.sources import SOURCES
+from collector.store import merge
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def run(
+    data_path: Path,
+    rules_path: Path,
+    today: date | None = None,
+    sources: dict | None = None,
+    only: list[str] | None = None,
+    skip: list[str] | None = None,
+) -> int:
+    today = today or today_kst()
+    sources = SOURCES if sources is None else sources
+    names = [n for n in sources if (not only or n in only) and n not in (skip or [])]
+    rules = load_rules(rules_path)
+    session = make_session()
+
+    results = {}
+    for name in names:
+        try:
+            results[name] = sources[name](session, rules, today)
+        except SourceError as e:
+            results[name] = e
+        except Exception as e:  # 한 출처의 버그가 다른 출처를 막지 않게
+            results[name] = SourceError(f"{e.__class__.__name__}: {e}")
+        r = results[name]
+        print(f"[{name}] " + (f"실패: {r}" if isinstance(r, Exception) else f"원본 {r.raw_count}건, 표시 {len(r.jobs)}건"))
+
+    data_path = Path(data_path)
+    old = json.loads(data_path.read_text("utf-8")) if data_path.exists() else None
+    out = merge(old, results, today, now_kst_iso())
+    data_path.parent.mkdir(parents=True, exist_ok=True)
+    data_path.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", "utf-8")
+
+    if names and all(isinstance(r, Exception) for r in results.values()):
+        return 1
+    return 0
+
+
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    p = argparse.ArgumentParser(description="공공 IT 채용 공고 수집")
+    p.add_argument("--only", action="append", help="이 출처만 수집(여러 번 지정 가능)")
+    p.add_argument("--skip", action="append", help="이 출처는 건너뜀(여러 번 지정 가능)")
+    p.add_argument("--data", default=str(ROOT / "data" / "jobs.json"))
+    p.add_argument("--rules", default=str(ROOT / "config" / "rules.yml"))
+    return p.parse_args(argv)
+
+
+if __name__ == "__main__":
+    a = parse_args()
+    sys.exit(run(Path(a.data), Path(a.rules), only=a.only, skip=a.skip))
