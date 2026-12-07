@@ -1,4 +1,4 @@
-import { isNew, dday, parseKeywords, matchKeywords, splitJobs, staleSources, employmentType } from "./logic.js";
+import { isNew, dday, parseKeywords, matchKeywords, splitJobs, staleSources, employmentType, linkFor } from "./logic.js";
 
 const SOURCE_NAMES = { alio: "잡알리오", gojobs: "나라일터", gosi_national: "국가직 시험", gosi_local: "지방직 시험" };
 const STORE_KEY = "highlight";
@@ -26,10 +26,6 @@ function el(tag, cls, text) {
   if (cls) e.className = cls;
   if (text != null) e.textContent = text;
   return e;
-}
-
-function safeUrl(u) {
-  return /^https?:\/\//.test(u || "") ? u : "#";
 }
 
 function fmtTime(iso) {
@@ -88,7 +84,7 @@ function card(job, keywords, isExam) {
   if (badges.childElementCount) main.append(badges);
 
   const a = el("a", "title", job.title);
-  a.href = safeUrl(job.url);
+  a.href = linkFor(job, navigator.userAgent);
   a.target = "_blank";
   a.rel = "noopener";
   main.append(a);

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { runDate, isNew, dday, parseKeywords, matchKeywords, sortJobs, splitJobs, staleSources, employmentType } from "../site/logic.js";
+import { runDate, isNew, dday, parseKeywords, matchKeywords, sortJobs, splitJobs, staleSources, employmentType, linkFor } from "../site/logic.js";
 
 test("runDate takes KST date part", () => assert.equal(runDate("2026-12-08T07:02:11+09:00"), "2026-12-08"));
 
@@ -114,4 +114,20 @@ test("staleSources flags sources not updated within hours", () => {
     gojobs: { ok: false, last_success: null },
   };
   assert.deepEqual(staleSources(s, "2026-12-08T09:00:00+09:00", 36).sort(), ["gojobs", "gosi_local"]);
+});
+
+const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
+const ANDROID = "Mozilla/5.0 (Linux; Android 15; SM-S928N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36";
+const MAC = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
+
+test("linkFor: 잡알리오는 휴대폰에서 모바일 상세 주소로(PC 주소는 필터 없는 모바일 목록으로 튕김)", () => {
+  const job = { source: "alio", url: "https://job.alio.go.kr/recruitview.do?idx=307322" };
+  assert.equal(linkFor(job, IPHONE), "https://job.alio.go.kr/mobile2021/recruit/recruitView.do?idx=307322");
+  assert.equal(linkFor(job, ANDROID), "https://job.alio.go.kr/mobile2021/recruit/recruitView.do?idx=307322");
+  assert.equal(linkFor(job, MAC), "https://job.alio.go.kr/recruitview.do?idx=307322");
+});
+
+test("linkFor: 다른 출처는 그대로, http(s)가 아니면 #", () => {
+  assert.equal(linkFor({ source: "gojobs", url: "https://www.gojobs.go.kr/apmView.do?empmnsn=1" }, IPHONE), "https://www.gojobs.go.kr/apmView.do?empmnsn=1");
+  assert.equal(linkFor({ source: "alio", url: "javascript:alert(1)" }, IPHONE), "#");
 });

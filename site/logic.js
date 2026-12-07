@@ -85,3 +85,17 @@ export function staleSources(sources, nowIso, hours = 36) {
     .filter(([, s]) => !s.last_success || now - Date.parse(s.last_success) > hours * 3600000)
     .map(([name]) => name);
 }
+
+// 잡알리오는 휴대폰(아래 UA)으로 PC 상세 주소를 열면 필터 없는 모바일 목록(/mobile2021/home.do)으로 보내버린다.
+// 그래서 휴대폰에서는 모바일 상세 주소로 바로 연결한다. 기준은 잡알리오 페이지의 mobileCheck()와 같다.
+const MOBILE_UA = /iPhone|iPod|Windows CE|Symbian|BlackBerry|Android/i;
+
+export function linkFor(job, userAgent) {
+  const url = job.url || "";
+  if (!/^https?:\/\//.test(url)) return "#";
+  if (job.source === "alio" && MOBILE_UA.test(userAgent || "")) {
+    const m = url.match(/recruitview\.do\?idx=(\d+)/);
+    if (m) return `https://job.alio.go.kr/mobile2021/recruit/recruitView.do?idx=${m[1]}`;
+  }
+  return url;
+}
