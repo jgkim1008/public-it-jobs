@@ -32,7 +32,7 @@ def prune(jobs: list[Job], today: date, keep_ids: set[str] = frozenset()) -> lis
 def merge(old: dict | None, results: dict[str, FetchResult | Exception], today: date, now_iso: str) -> dict:
     old = old or {}
     by_id: dict[str, Job] = {d["id"]: Job.from_dict(d) for d in old.get("jobs", [])}
-    sources: dict[str, dict] = dict(old.get("sources", {}))
+    sources: dict[str, dict] = {k: dict(v) for k, v in old.get("sources", {}).items()}
     today_s = today.isoformat()
     listed: set[str] = set()
 
@@ -54,8 +54,12 @@ def merge(old: dict | None, results: dict[str, FetchResult | Exception], today: 
             listed.add(j.id)
         sources[name] = {"ok": True, "raw_count": res.raw_count, "count": len(res.jobs), "error": None, "last_success": now_iso}
 
-    jobs = prune(list(by_id.values()), today, keep_ids=listed)
-    for name in results:  # 화면 목록과 같은 수가 되도록 정리 후 저장 건수
-        sources[name]["count"] = sum(1 for j in jobs if j.source == name)
+    # 정리는 이번에 수집에 성공한 출처의 공고에만 적용한다.
+    # 실패했거나 이번에 돌리지 않은 출처(예: Mac 전용 지방직)는 그대로 두고, 그 출처가 성공할 때 정리된다.
+    succeeded = {name for name, res in results.items() if not isinstance(res, Exception)}
+    untouched = {j.id for j in by_id.values() if j.source not in succeeded}
+    jobs = prune(list(by_id.values()), today, keep_ids=listed | untouched)
+    for name, status in sources.items():  # 화면 목록과 같은 수가 되도록 정리 후 저장 건수
+        status["count"] = sum(1 for j in jobs if j.source == name)
     jobs.sort(key=lambda j: (j.deadline or j.posted_at or "", j.id))
     return {"updated_at": now_iso, "sources": sources, "jobs": [j.to_dict() for j in jobs]}

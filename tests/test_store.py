@@ -51,7 +51,8 @@ def test_skipped_source_keeps_old_status():
     old = {"jobs": [job("gosi_local:1", src="gosi_local", kind="exam", deadline=None, first_seen="2026-12-07").to_dict()],
            "sources": {"gosi_local": old_status}}
     out = merge(old, {"alio": FetchResult([job("alio:1")], 1)}, T, NOW)
-    assert out["sources"]["gosi_local"] == old_status
+    assert out["sources"]["gosi_local"] == {**old_status, "count": 1}  # 상태는 유지, 건수는 저장 건수
+    assert old["sources"]["gosi_local"]["count"] == 4  # 입력을 변경하지 않음
     assert {j["id"] for j in out["jobs"]} == {"gosi_local:1", "alio:1"}
 
 
@@ -99,3 +100,18 @@ def test_currently_listed_item_is_not_pruned():
     out = merge({"jobs": [gone.to_dict()]}, {"gosi_local": FetchResult([listed], 10)}, T, NOW)
     assert [j["id"] for j in out["jobs"]] == ["gosi_local:1"]
     assert out["sources"]["gosi_local"]["count"] == 1
+
+
+def test_other_sources_untouched_by_partial_run():
+    # 지방직만 수집하는 실행이 국가직의 (출처에 아직 게시된) 오래된 공고를 지우면 안 된다
+    nat = job("gosi_national:1", src="gosi_national", kind="exam", deadline=None, posted_at="2026-01-02", first_seen="2026-12-07")
+    old = {"jobs": [nat.to_dict()], "sources": {"gosi_national": {"ok": True, "raw_count": 10, "count": 1, "error": None, "last_success": "x"}}}
+    out = merge(old, {"gosi_local": FetchResult([], 10)}, T, NOW)
+    assert [j["id"] for j in out["jobs"]] == ["gosi_national:1"]
+    assert out["sources"]["gosi_national"]["count"] == 1
+
+
+def test_failed_source_old_jobs_not_pruned():
+    old_job = job("alio:1", deadline="2026-10-01", first_seen="2026-09-01")
+    out = merge({"jobs": [old_job.to_dict()]}, {"alio": SourceError("x")}, T, NOW)
+    assert [j["id"] for j in out["jobs"]] == ["alio:1"]
