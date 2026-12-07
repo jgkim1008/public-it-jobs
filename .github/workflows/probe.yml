@@ -4,6 +4,12 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
+      - name: Local site connection detail
+        continue-on-error: true
+        run: |
+          curl -sv -m 30 -o /dev/null https://local.gosi.go.kr/klid/main/main.do 2>&1 | grep -E "Trying|Connected|timed out|Failed|HTTP/" || true
+          curl -sv -m 30 -o /dev/null http://local.gosi.go.kr/ 2>&1 | grep -E "Trying|Connected|timed out|Failed|HTTP/" || true
+          curl -s -m 10 https://ipinfo.io/country || true
       - name: Check sites reachable from Actions
         shell: bash
         run: |
