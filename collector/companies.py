@@ -73,3 +73,47 @@ def lookup(index: dict, serial: str, name: str) -> dict | None:
             return near[0]
     same = [v for (_, kn), v in split if kn == n and v["u"]]
     return same[0] if len(same) == 1 else None
+
+
+META_URL = "https://www.data.go.kr/tcs/dss/selectFileDataDownload.do"
+FILE_URL = "https://www.data.go.kr/cmm/cmm/fileDownload.do"
+DATASET = {"publicDataPk": "15083277", "publicDataDetailPk": "uddi:95cfb15f-c82b-43ad-acb2-93379d9ba82a", "fileDetailSn": "1"}
+
+
+def download(session) -> str:
+    """최신 CSV(cp949, 약 115MB)를 받아 문자열로."""
+    meta = session.get(META_URL, params=DATASET, timeout=60)
+    meta.raise_for_status()
+    file_id = meta.json()["atchFileId"]
+    r = session.get(FILE_URL, params={"atchFileId": file_id, "fileDetailSn": "1"}, timeout=600)
+    r.raise_for_status()
+    return r.content.decode("cp949")
+
+
+def main(argv: list[str] | None = None) -> int:
+    import argparse
+    import json
+    from pathlib import Path
+
+    from collector.http import make_session
+    from collector.rules import load_rules
+
+    root = Path(__file__).resolve().parent.parent
+    p = argparse.ArgumentParser(description="국민연금 데이터로 회사 색인 생성")
+    p.add_argument("--out", default=str(root / "data" / "companies.json"))
+    p.add_argument("--csv", help="내려받은 CSV 파일(없으면 다운로드)")
+    p.add_argument("--rules", default=str(root / "config" / "rules.yml"))
+    a = p.parse_args(argv)
+    text = Path(a.csv).read_bytes().decode("cp949") if a.csv else download(make_session())
+    index = build_index(text, load_rules(Path(a.rules)).private)
+    if not index["companies"]:
+        print("회사 0곳: 데이터 형식을 확인하세요")
+        return 1
+    out = Path(a.out)
+    out.write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")) + "\n", "utf-8")
+    print(f"{index['month']} 기준 {len(index['companies'])}곳 → {out} ({out.stat().st_size // 1024}KB)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
