@@ -1,0 +1,137 @@
+import { isNew, dday, parseKeywords, matchKeywords, splitJobs, staleSources } from "./logic.js";
+
+const SOURCE_NAMES = { alio: "잡알리오", gojobs: "나라일터", gosi_national: "국가직 시험", gosi_local: "지방직 시험" };
+const STORE_KEY = "highlight";
+const $ = id => document.getElementById(id);
+
+const state = { data: null, today: kstToday() };
+
+function kstToday() {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date());
+}
+
+function load(key) {
+  try { return localStorage.getItem(key) || ""; } catch { return ""; }
+}
+function save(key, value) {
+  try { localStorage.setItem(key, value); } catch { /* 저장 불가 환경: 무시 */ }
+}
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+
+function safeUrl(u) {
+  return /^https?:\/\//.test(u || "") ? u : "#";
+}
+
+function fmtTime(iso) {
+  const d = new Date(iso);
+  return new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).format(d);
+}
+
+function renderHeader() {
+  const { updated_at, jobs, sources } = state.data;
+  const newCount = jobs.filter(j => isNew(j, updated_at)).length;
+  $("meta").textContent = `마지막 수집 ${fmtTime(updated_at)} · 새 공고 ${newCount}건`;
+
+  const alerts = $("alerts");
+  alerts.replaceChildren();
+  const stale = new Set(staleSources(sources, new Date().toISOString(), 36));
+  for (const [name, s] of Object.entries(sources)) {
+    const label = SOURCE_NAMES[name] || name;
+    if (!s.ok) alerts.append(el("p", "alert", `${label} 수집 실패: ${s.error || "알 수 없는 오류"}`));
+    else if (stale.has(name)) {
+      const days = s.last_success ? Math.floor((Date.now() - Date.parse(s.last_success)) / 86400000) : null;
+      alerts.append(el("p", "alert warn", `${label}: ${days ? `${days}일째` : "한동안"} 갱신 안 됨${name === "gosi_local" ? " (Mac이 꺼져 있었는지 확인)" : ""}`));
+    }
+  }
+
+  const ul = $("sources");
+  ul.replaceChildren();
+  for (const name of Object.keys(SOURCE_NAMES)) {
+    const s = sources[name];
+    if (!s) continue;
+    const bad = !s.ok || stale.has(name);
+    const li = el("li", `chip ${bad ? "bad" : "good"}`);
+    li.append(el("span", "chip-name", SOURCE_NAMES[name]), el("span", "chip-val", s.ok ? `${s.count}건` : "실패"));
+    ul.append(li);
+  }
+}
+
+function ddayLabel(job) {
+  const d = dday(job.deadline, state.today);
+  if (d === null) return { text: "상시", cls: "muted" };
+  if (d < 0) return { text: "마감", cls: "muted" };
+  if (d === 0) return { text: "오늘 마감", cls: "hot" };
+  return { text: `D-${d}`, cls: d <= 3 ? "hot" : "" };
+}
+
+function card(job, keywords, isExam) {
+  const hits = matchKeywords(job, keywords);
+  const li = el("li", `card${hits.length ? " hit" : ""}`);
+  const main = el("div", "card-main");
+
+  const badges = el("div", "badges");
+  if (isNew(job, state.data.updated_at)) badges.append(el("span", "badge new", "NEW"));
+  if (isExam) badges.append(el("span", "badge exam", "시험"));
+  for (const h of hits) badges.append(el("span", "badge match", h));
+  if (badges.childElementCount) main.append(badges);
+
+  const a = el("a", "title", job.title);
+  a.href = safeUrl(job.url);
+  a.target = "_blank";
+  a.rel = "noopener";
+  main.append(a);
+
+  const parts = isExam
+    ? [job.org, job.job, job.posted_at && `공고 ${job.posted_at}`]
+    : [job.org, job.job, job.career, job.region, job.employment];
+  main.append(el("p", "sub", parts.filter(Boolean).join(" · ")));
+  li.append(main);
+
+  if (!isExam) {
+    const { text, cls } = ddayLabel(job);
+    li.append(el("span", `dday ${cls}`, text));
+  }
+  return li;
+}
+
+function renderList() {
+  const keywords = parseKeywords($("highlight").value);
+  const opts = { showClosed: $("showClosed").checked, source: $("source").value, query: $("query").value };
+  const { jobs, exams } = splitJobs(state.data.jobs, opts, state.today);
+
+  $("jobsSection").hidden = opts.source === "exam";
+  $("examsSection").hidden = !(opts.source === "all" || opts.source === "exam");
+
+  for (const [listId, countId, items, isExam] of [["jobs", "jobsCount", jobs, false], ["exams", "examsCount", exams, true]]) {
+    const ol = $(listId);
+    ol.replaceChildren(...items.map(j => card(j, keywords, isExam)));
+    if (!items.length) ol.append(el("li", "empty", "조건에 맞는 공고가 없어요."));
+    const hitCount = items.filter(j => matchKeywords(j, keywords).length).length;
+    $(countId).textContent = keywords.length ? `${items.length}건 · 강조 ${hitCount}` : `${items.length}건`;
+  }
+}
+
+async function main() {
+  $("highlight").value = load(STORE_KEY);
+  try {
+    const res = await fetch("jobs.json", { cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    state.data = await res.json();
+  } catch (e) {
+    $("meta").textContent = "";
+    $("alerts").replaceChildren(el("p", "alert", `데이터를 불러오지 못했어요: ${e.message}`));
+    return;
+  }
+  renderHeader();
+  renderList();
+  $("highlight").addEventListener("input", () => { save(STORE_KEY, $("highlight").value); renderList(); });
+  for (const id of ["source", "query", "showClosed"]) $(id).addEventListener("input", renderList);
+}
+
+main();

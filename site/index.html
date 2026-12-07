@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>공공 IT 채용</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="wrap">
+    <header class="top">
+      <h1>공공 IT 채용</h1>
+      <p class="meta" id="meta">불러오는 중…</p>
+    </header>
+
+    <div id="alerts" class="alerts" role="status"></div>
+    <ul id="sources" class="sources" aria-label="출처별 수집 상태"></ul>
+
+    <section class="controls" aria-label="필터">
+      <label class="field wide">
+        <span>강조 조건 <small>쉼표로 구분 · 이 브라우저에 저장</small></span>
+        <input id="highlight" type="text" placeholder="예: 서울, 신입, 정보처리기사" autocomplete="off">
+      </label>
+      <label class="field">
+        <span>출처</span>
+        <select id="source">
+          <option value="all">전체</option>
+          <option value="alio">공기업·공공기관</option>
+          <option value="gojobs">공무원 채용</option>
+          <option value="exam">공채 시험</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>검색</span>
+        <input id="query" type="search" placeholder="기관·제목" autocomplete="off">
+      </label>
+      <label class="check"><input id="showClosed" type="checkbox"> 마감된 공고 보기</label>
+    </section>
+
+    <section id="jobsSection">
+      <h2>채용 공고 <span class="count" id="jobsCount"></span></h2>
+      <ol id="jobs" class="list"></ol>
+    </section>
+
+    <section id="examsSection">
+      <h2>공채 시험 공고 <span class="count" id="examsCount"></span></h2>
+      <ol id="exams" class="list"></ol>
+    </section>
+
+    <footer class="foot">매일 아침 자동 수집 · 잡알리오 · 나라일터 · 국가공무원 채용시스템 · 지방자치단체 인터넷원서접수센터</footer>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

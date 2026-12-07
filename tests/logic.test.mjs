@@ -1,0 +1,61 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { runDate, isNew, dday, parseKeywords, matchKeywords, sortJobs, splitJobs, staleSources } from "../site/logic.js";
+
+test("runDate takes KST date part", () => assert.equal(runDate("2026-12-08T07:02:11+09:00"), "2026-12-08"));
+
+test("isNew uses run date, not browser date", () => {
+  const u = "2026-12-08T07:02:11+09:00";
+  assert.equal(isNew({ first_seen: "2026-12-08" }, u), true);
+  assert.equal(isNew({ first_seen: "2026-12-07" }, u), false);
+});
+
+test("dday", () => {
+  assert.equal(dday("2026-12-20", "2026-12-08"), 12);
+  assert.equal(dday("2026-12-08", "2026-12-08"), 0);
+  assert.equal(dday("2026-12-07", "2026-12-08"), -1);
+  assert.equal(dday(null, "2026-12-08"), null);
+});
+
+test("parseKeywords", () => assert.deepEqual(parseKeywords(" 서울, 신입  정보처리기사,,서울"), ["서울", "신입", "정보처리기사"]));
+
+test("matchKeywords case-insensitive over fields", () => {
+  const j = { title: "전산(IT) 채용", org: "한국전력공사", region: "서울", career: "신입" };
+  assert.deepEqual(matchKeywords(j, ["서울", "it", "경력"]), ["서울", "it"]);
+  assert.deepEqual(matchKeywords(j, []), []);
+});
+
+test("sortJobs: deadline ascending, null last", () => {
+  const r = sortJobs([{ id: "a", deadline: null }, { id: "b", deadline: "2026-12-20" }, { id: "c", deadline: "2026-12-10" }]);
+  assert.deepEqual(r.map(j => j.id), ["c", "b", "a"]);
+});
+
+const all = [
+  { id: "a", kind: "job", deadline: "2026-12-07", source: "alio", title: "x" },
+  { id: "b", kind: "job", deadline: "2026-12-10", source: "alio", title: "x" },
+  { id: "c", kind: "job", deadline: null, source: "gojobs", title: "전산 y" },
+  { id: "d", kind: "exam", deadline: null, posted_at: "2026-11-05", source: "gosi_national", title: "x" },
+  { id: "e", kind: "exam", deadline: null, posted_at: "2026-11-30", source: "gosi_local", title: "x" },
+];
+
+test("splitJobs hides closed by default and separates exams", () => {
+  const r = splitJobs(all, { showClosed: false, source: "all", query: "" }, "2026-12-08");
+  assert.deepEqual(r.jobs.map(j => j.id), ["b", "c"]);
+  assert.deepEqual(r.exams.map(j => j.id), ["e", "d"]);
+});
+
+test("splitJobs showClosed, source and query filters", () => {
+  assert.deepEqual(splitJobs(all, { showClosed: true, source: "alio", query: "" }, "2026-12-08").jobs.map(j => j.id), ["a", "b"]);
+  const ex = splitJobs(all, { showClosed: false, source: "exam", query: "" }, "2026-12-08");
+  assert.deepEqual([ex.jobs.length, ex.exams.length], [0, 2]);
+  assert.deepEqual(splitJobs(all, { showClosed: false, source: "all", query: "전산" }, "2026-12-08").jobs.map(j => j.id), ["c"]);
+});
+
+test("staleSources flags sources not updated within hours", () => {
+  const s = {
+    alio: { ok: true, last_success: "2026-12-08T07:00:00+09:00" },
+    gosi_local: { ok: true, last_success: "2026-12-06T07:30:00+09:00" },
+    gojobs: { ok: false, last_success: null },
+  };
+  assert.deepEqual(staleSources(s, "2026-12-08T09:00:00+09:00", 36).sort(), ["gojobs", "gosi_local"]);
+});
