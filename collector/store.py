@@ -7,6 +7,7 @@ from collector.models import FetchResult, Job
 
 DEADLINE_KEEP_DAYS = 30
 NO_DEADLINE_KEEP_DAYS = 60
+DETAIL_FIELDS = ("it_fields", "perks", "company_tags", "posted_at")
 
 
 def prune(jobs: list[Job], today: date, keep_ids: set[str] = frozenset()) -> list[Job]:
@@ -52,8 +53,10 @@ def merge(old: dict | None, results: dict[str, FetchResult | Exception], today: 
         for j in res.jobs:
             existing = by_id.get(j.id)
             j.first_seen = (existing.first_seen if existing else None) or today_s
-            if j.it_fields is None and existing:  # 상세에서 얻은 정보는 목록 재수집으로 지우지 않는다
-                j.it_fields = existing.it_fields
+            if existing:  # 상세에서 얻은 정보는 목록 재수집(상세 생략)으로 지우지 않는다
+                for f in DETAIL_FIELDS:
+                    if getattr(j, f) is None:
+                        setattr(j, f, getattr(existing, f))
             by_id[j.id] = j
             listed.add(j.id)
         sources[name] = {

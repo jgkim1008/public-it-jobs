@@ -15,6 +15,7 @@ from collector.sources import SOURCES
 from collector.store import merge
 
 ROOT = Path(__file__).resolve().parent.parent
+DETAIL_MARKS = {"it_fields", "perks"}
 
 
 def run(
@@ -38,9 +39,9 @@ def run(
     def prev_for(name: str) -> SourcePrev:
         st = prev_status.get(name, {})
         # 상세 판정을 마친 공고만 "이미 아는 공고"로 본다: 상태에 rejected 기록이 있고(예전 방식 데이터 제외)
-        # 공고에 it_fields가 기록돼 있어야 한다(IT 분야 표시 이전에 저장된 공고는 상세를 한 번 더 연다).
+        # 공고에 상세 확인 표시(잡알리오 it_fields, 점핏 perks)가 있어야 한다. 표시가 없으면 상세를 한 번 더 연다.
         checked = st.get("rejected") is not None
-        known = (j["id"] for j in old_jobs if j.get("source") == name and j.get("it_fields") is not None)
+        known = (j["id"] for j in old_jobs if j.get("source") == name and DETAIL_MARKS & {k for k, v in j.items() if v is not None})
         return SourcePrev(
             cursor=st.get("cursor"),
             known_ids=frozenset(known) if checked else frozenset(),

@@ -114,3 +114,18 @@ def test_known_ids_ignored_until_detail_check_has_run(tmp_path):
 
     run(p, RULES, T, sources={"alio": src})
     assert got[0].known_ids == frozenset()
+
+
+def test_jumpit_job_with_perks_is_known(tmp_path):
+    # 점핏은 상세 확인 표시가 perks(빈 목록 포함)다
+    p = tmp_path / "j.json"
+    jobs = [job("jumpit:1", perks=[]).to_dict(), job("jumpit:2").to_dict()]
+    p.write_text(json.dumps({"jobs": jobs, "sources": {"jumpit": {"ok": True, "rejected": [], "cursor": "2026-10"}}}))
+    got = []
+
+    def src(session, rules, today, prev=None):
+        got.append(prev)
+        return FetchResult([], 1, cursor="2026-10", rejected=[])
+
+    run(p, RULES, T, sources={"jumpit": src})
+    assert got[0].known_ids == {"jumpit:1"} and got[0].cursor == "2026-10"

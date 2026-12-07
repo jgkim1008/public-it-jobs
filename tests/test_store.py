@@ -34,6 +34,14 @@ def test_it_fields_kept_when_relisted_without_detail():
     assert out["jobs"][0]["it_fields"] == ["정보보안"]
 
 
+def test_perks_and_posted_at_carried_over():
+    old = {"jobs": [job("jumpit:1", src="jumpit", first_seen="2026-12-01", posted_at="2026-11-30",
+                        perks=["4.5일제"], company_tags=["대기업"]).to_dict()]}
+    out = merge(old, {"jumpit": FetchResult([job("jumpit:1", src="jumpit", posted_at=None, employees=500)], 1)}, T, NOW)
+    j = out["jobs"][0]
+    assert (j["perks"], j["company_tags"], j["posted_at"], j["employees"]) == (["4.5일제"], ["대기업"], "2026-11-30", 500)
+
+
 def test_unseen_old_job_kept():
     old = {"jobs": [job("gojobs:9", src="gojobs", first_seen="2026-12-01").to_dict()]}
     out = merge(old, {"gojobs": FetchResult([], 10)}, T, NOW)
