@@ -60,14 +60,17 @@ export function sortJobs(jobs) {
   });
 }
 
-export function splitJobs(all, { showClosed, source, query, regularOnly = false }, today) {
+const EMPLOYMENT_FILTER = { regular: "regular", contract: "nonregular" };
+
+// employment: "all" | "regular"(정규직) | "contract"(계약직 = 기간제·임기제·무기계약·인턴 등 정규직이 아닌 것)
+export function splitJobs(all, { showClosed, source, query, employment = "all" }, today) {
   const q = (query || "").trim().toLowerCase();
   const hit = j => !q || haystack(j).includes(q);
   let jobs = [], exams = [];
   if (source !== "exam") {
     jobs = all.filter(j => j.kind === "job" && (source === "all" || j.source === source) && hit(j)
       && (showClosed || !j.deadline || j.deadline >= today)
-      && (!regularOnly || employmentType(j) === "regular"));
+      && (!EMPLOYMENT_FILTER[employment] || employmentType(j) === EMPLOYMENT_FILTER[employment]));
   }
   if (source === "all" || source === "exam") {
     exams = all.filter(j => j.kind === "exam" && hit(j))

@@ -66,15 +66,19 @@ test("sortJobs: regular first, then unknown, then non-regular; deadline within",
   assert.deepEqual(r.map(j => j.id), ["r1", "r2", "u", "n1"]);
 });
 
-test("splitJobs regularOnly", () => {
+test("splitJobs employment filter: all / regular / contract", () => {
   const items = [
     { id: "r", kind: "job", employment: "정규직", deadline: "2026-12-20", source: "alio", title: "x" },
     { id: "n", kind: "job", employment: "비정규직", deadline: "2026-12-20", source: "alio", title: "x" },
+    { id: "u", kind: "job", deadline: "2026-12-20", source: "gojobs", title: "직원 채용" },
     { id: "e", kind: "exam", posted_at: "2026-11-01", source: "gosi_local", title: "x" },
   ];
-  const r = splitJobs(items, { showClosed: false, source: "all", query: "", regularOnly: true }, "2026-12-08");
-  assert.deepEqual(r.jobs.map(j => j.id), ["r"]);
-  assert.deepEqual(r.exams.map(j => j.id), ["e"]); // 시험 공고는 정규직 필터 대상 아님
+  const run = employment => splitJobs(items, { showClosed: false, source: "all", query: "", employment }, "2026-12-08");
+  assert.deepEqual(run("all").jobs.map(j => j.id), ["r", "u", "n"]);
+  assert.deepEqual(run("regular").jobs.map(j => j.id), ["r"]);
+  assert.deepEqual(run("contract").jobs.map(j => j.id), ["n"]);
+  assert.deepEqual(run("regular").exams.map(j => j.id), ["e"]); // 시험 공고는 고용형태 필터 대상 아님
+  assert.deepEqual(splitJobs(items, { showClosed: false, source: "all", query: "" }, "2026-12-08").jobs.length, 3); // 기본값 전체
 });
 
 test("sortJobs: deadline ascending, null last", () => {

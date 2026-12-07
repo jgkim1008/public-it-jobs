@@ -2,7 +2,8 @@ import { isNew, dday, parseKeywords, matchKeywords, splitJobs, staleSources, emp
 
 const SOURCE_NAMES = { alio: "잡알리오", gojobs: "나라일터", gosi_national: "국가직 시험", gosi_local: "지방직 시험" };
 const STORE_KEY = "highlight";
-const REGULAR_KEY = "regularOnly";
+const EMPLOYMENT_KEY = "employment";
+const EMPLOYMENT_VALUES = ["all", "regular", "contract"];
 // 변화가 없으면 46시간마다만 커밋되므로(collector/changed.py) 경고 기준은 그보다 넉넉하게.
 const STALE_HOURS = 72;
 const $ = id => document.getElementById(id);
@@ -82,6 +83,7 @@ function card(job, keywords, isExam) {
   if (isNew(job, state.data.sources, state.data.updated_at)) badges.append(el("span", "badge new", "NEW"));
   if (isExam) badges.append(el("span", "badge exam", "시험"));
   else if (employmentType(job) === "regular") badges.append(el("span", "badge regular", "정규직"));
+  else if (employmentType(job) === "nonregular") badges.append(el("span", "badge contract", "계약직"));
   for (const h of hits) badges.append(el("span", "badge match", h));
   if (badges.childElementCount) main.append(badges);
 
@@ -106,7 +108,7 @@ function card(job, keywords, isExam) {
 
 function renderList() {
   const keywords = parseKeywords($("highlight").value);
-  const opts = { showClosed: $("showClosed").checked, source: $("source").value, query: $("query").value, regularOnly: $("regularOnly").checked };
+  const opts = { showClosed: $("showClosed").checked, source: $("source").value, query: $("query").value, employment: selectedEmployment() };
   const { jobs, exams } = splitJobs(state.data.jobs, opts, state.today);
 
   $("jobsSection").hidden = opts.source === "exam";
@@ -121,9 +123,19 @@ function renderList() {
   }
 }
 
+function selectedEmployment() {
+  const on = $("employment").querySelector('button[aria-pressed="true"]');
+  return on ? on.dataset.value : "all";
+}
+
+function setEmployment(value) {
+  const v = EMPLOYMENT_VALUES.includes(value) ? value : "all";
+  for (const b of $("employment").querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.value === v));
+}
+
 async function main() {
   $("highlight").value = load(STORE_KEY);
-  $("regularOnly").checked = load(REGULAR_KEY) === "1";
+  setEmployment(load(EMPLOYMENT_KEY));
   try {
     const res = await fetch("jobs.json", { cache: "no-store" });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -136,7 +148,13 @@ async function main() {
   renderHeader();
   renderList();
   $("highlight").addEventListener("input", () => { save(STORE_KEY, $("highlight").value); renderList(); });
-  $("regularOnly").addEventListener("input", () => { save(REGULAR_KEY, $("regularOnly").checked ? "1" : ""); renderList(); });
+  $("employment").addEventListener("click", e => {
+    const b = e.target.closest("button[data-value]");
+    if (!b) return;
+    setEmployment(b.dataset.value);
+    save(EMPLOYMENT_KEY, b.dataset.value);
+    renderList();
+  });
   for (const id of ["source", "query", "showClosed"]) $(id).addEventListener("input", renderList);
 }
 
