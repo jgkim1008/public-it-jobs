@@ -8,6 +8,16 @@ import yaml
 
 
 @dataclass
+class PrivateRules:
+    """민간 공고의 "좋은 회사" 기준(설계: 2026-12-07-private-dev-jobs-design.md)."""
+    min_employees: int = 300
+    salary_min: int = 5500  # 만 원
+    salary_min_employees: int = 30
+    good_tags: list[str] = field(default_factory=lambda: ["대기업", "평균연봉 6,000 이상", "평균연봉 7,000 이상", "평균연봉 상위 10%"])
+    perk_patterns: dict[str, str] = field(default_factory=lambda: {"4.5일제": r"4\.5\s*일", "주4일제": r"주\s*4\s*일"})
+
+
+@dataclass
 class Rules:
     it_keywords: list[str]
     it_exclude: list[str]
@@ -15,6 +25,7 @@ class Rules:
     exam_exclude: list[str]
     job_exclude: list[str] = field(default_factory=list)
     alio_keywords: list[str] = field(default_factory=list)
+    private: PrivateRules = field(default_factory=PrivateRules)
 
 
 def load_rules(path: Path) -> Rules:
@@ -26,6 +37,7 @@ def load_rules(path: Path) -> Rules:
         exam_exclude=list(data.get("exam_exclude", [])),
         job_exclude=list(data.get("job_exclude", [])),
         alio_keywords=list(data.get("alio_keywords", [])),
+        private=PrivateRules(**(data.get("private") or {})),
     )
 
 
