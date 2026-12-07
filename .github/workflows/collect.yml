@@ -2,7 +2,7 @@ name: collect
 
 on:
   schedule:
-    - cron: '0 22 * * *'   # 매일 07:00 KST
+    - cron: '0 5 * * *'    # 매일 14:00 KST (하루 한 번)
   workflow_dispatch:
   push:                    # Mac(지방직)·화면 변경 push → 테스트 후 배포만
     branches: [main]

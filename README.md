@@ -3,7 +3,7 @@
 공기업·공공기관 IT 채용, 공무원 IT 채용, 국가직·지방직 공채 시험 공고를 매일 자동으로 모아 한 페이지에 보여줍니다.
 
 - 페이지: https://jgkim1008.github.io/public-it-jobs/
-- 수집 시각: 매일 07:00 KST (GitHub Actions) / 지방직 시험 공고는 07:30 Mac(launchd)
+- 수집 시각: 매일 14:00 KST 하루 한 번 (GitHub Actions) / 지방직 시험 공고는 14:10 Mac(launchd)
 
 | 출처 | 내용 | 수집 위치 |
 |---|---|---|

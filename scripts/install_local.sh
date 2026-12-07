@@ -26,4 +26,4 @@ plutil -lint "$PLIST" >/dev/null
 
 launchctl bootout "gui/$(id -u)/$LABEL" 2>/dev/null || true
 launchctl bootstrap "gui/$(id -u)" "$PLIST"
-echo "설치 완료: $LABEL (매일 07:30, 로그 $LOG)"
+echo "설치 완료: $LABEL (매일 14:10, 로그 $LOG)"

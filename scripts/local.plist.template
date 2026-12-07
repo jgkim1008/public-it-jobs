@@ -13,10 +13,9 @@
   </array>
   <key>EnvironmentVariables</key>
   <dict><key>PATH</key><string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string></dict>
-  <!-- 매일 07:30. 잠자기 중이었으면 깨어날 때 실행. 로그인할 때도 한 번 실행(꺼져 있던 날 보충). -->
+  <!-- 매일 14:10, 하루 한 번(GitHub 수집 14:00 직후). 그 시각에 잠자기 중이었으면 깨어날 때 실행, 꺼져 있었으면 다음 날. -->
   <key>StartCalendarInterval</key>
-  <dict><key>Hour</key><integer>7</integer><key>Minute</key><integer>30</integer></dict>
-  <key>RunAtLoad</key><true/>
+  <dict><key>Hour</key><integer>14</integer><key>Minute</key><integer>10</integer></dict>
   <key>StandardOutPath</key><string>__LOG__</string>
   <key>StandardErrorPath</key><string>__LOG__</string>
 </dict>
