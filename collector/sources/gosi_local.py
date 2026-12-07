@@ -54,7 +54,7 @@ def parse_list(html: str) -> list[Job]:
     return jobs
 
 
-def fetch(session, rules: Rules, today: date) -> FetchResult:
+def fetch(session, rules: Rules, today: date, cursor: str | None = None) -> FetchResult:
     pass_gate(session)
     rows = parse_list(get_html(session, LIST_URL))
     if not rows:

@@ -65,3 +65,40 @@ def test_gojobs_drops_followup_notices(monkeypatch, R):
     html = _with_title("고용노동부 익산지청 기간제 직업상담원 채용 공고", "고용노동부 전산사무관 채용 서류전형 합격자 공고")
     monkeypatch.setattr(gojobs, "get_html", lambda *a, **k: html)
     assert gojobs.fetch(None, R, date(2026, 12, 30)).jobs == []
+
+
+def _shift_sn(html, delta):
+    import re
+    return re.sub(r"(fn_apmView\('\d+', ')(\d+)('\))", lambda m: f"{m.group(1)}{int(m.group(2)) + delta}{m.group(3)}", html)
+
+
+def test_gojobs_reports_cursor_as_max_sn(monkeypatch, R):
+    monkeypatch.setattr(gojobs, "get_html", lambda *a, **k: read("gojobs_list.html"))
+    assert gojobs.fetch(None, R, date(2026, 12, 30)).cursor == "401367"
+
+
+def test_gojobs_stops_at_first_page_fully_seen(monkeypatch, R):
+    # 2쪽부터는 지난번 cursor 이하 번호만 → 2쪽까지만 읽고 멈춤(최근 날짜라 날짜 규칙으론 안 멈춤)
+    pages = {1: read("gojobs_list.html"), 2: _shift_sn(read("gojobs_list.html"), -100)}
+    calls = []
+
+    def fake(s, u, params=None):
+        calls.append(params["pageIndex"])
+        return pages.get(params["pageIndex"], pages[2])
+
+    monkeypatch.setattr(gojobs, "get_html", fake)
+    res = gojobs.fetch(None, R, date(2026, 12, 7), "401300")
+    assert calls == [1, 2]
+    assert res.cursor == "401367"
+
+
+def test_gojobs_nothing_new_reads_one_page(monkeypatch, R):
+    calls = []
+
+    def fake(s, u, params=None):
+        calls.append(params["pageIndex"])
+        return read("gojobs_list.html")
+
+    monkeypatch.setattr(gojobs, "get_html", fake)
+    res = gojobs.fetch(None, R, date(2026, 12, 7), "401367")
+    assert calls == [1] and res.cursor == "401367"

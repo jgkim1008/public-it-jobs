@@ -79,7 +79,8 @@ body {
   background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
 }
 .field input:focus, .field select:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
-.check { grid-column: 1 / -1; font-size: 14px; display: flex; gap: 6px; align-items: center; }
+.checks { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.check { font-size: 14px; display: flex; gap: 6px; align-items: center; }
 
 h2 { font-size: 17px; margin: 26px 0 10px; display: flex; gap: 8px; align-items: baseline; }
 .count { font-size: 13px; color: var(--muted); font-weight: 500; }
@@ -98,6 +99,7 @@ h2 { font-size: 17px; margin: 26px 0 10px; display: flex; gap: 8px; align-items:
 .badge { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; border: 1px solid currentColor; }
 .badge.new { color: var(--new); }
 .badge.exam { color: var(--exam); }
+.badge.regular { color: var(--accent); }
 .badge.match { color: var(--warn-text); background: var(--surface); }
 .dday { flex: none; font-size: 13px; font-weight: 700; color: var(--accent); white-space: nowrap; }
 .dday.hot { color: var(--hot); }

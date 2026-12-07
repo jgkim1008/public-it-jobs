@@ -36,3 +36,4 @@ class Job:
 class FetchResult:
     jobs: list[Job] = field(default_factory=list)  # 필터 후
     raw_count: int = 0  # 파싱된 원본 행 수
+    cursor: str | None = None  # 다음 수집에서 "여기까지는 이미 봤다"를 판단하는 값(출처별 의미)

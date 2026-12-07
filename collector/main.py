@@ -30,11 +30,14 @@ def run(
     names = [n for n in sources if (not only or n in only) and n not in (skip or [])]
     rules = load_rules(rules_path)
     session = make_session()
+    data_path = Path(data_path)
+    old = json.loads(data_path.read_text("utf-8")) if data_path.exists() else None
+    prev_status = (old or {}).get("sources", {})
 
     results = {}
     for name in names:
         try:
-            results[name] = sources[name](session, rules, today)
+            results[name] = sources[name](session, rules, today, prev_status.get(name, {}).get("cursor"))
         except SourceError as e:
             results[name] = e
         except Exception as e:  # 한 출처의 버그가 다른 출처를 막지 않게
@@ -42,8 +45,6 @@ def run(
         r = results[name]
         print(f"[{name}] " + (f"실패: {r}" if isinstance(r, Exception) else f"원본 {r.raw_count}건, 표시 {len(r.jobs)}건"))
 
-    data_path = Path(data_path)
-    old = json.loads(data_path.read_text("utf-8")) if data_path.exists() else None
     out = merge(old, results, today, now_kst_iso())
     data_path.parent.mkdir(parents=True, exist_ok=True)
     data_path.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", "utf-8")

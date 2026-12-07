@@ -60,3 +60,16 @@ def test_run_only_failure_counts_only_run_sources(tmp_path):
 def test_parse_args():
     a = parse_args(["--skip", "gosi_local", "--skip", "gojobs"])
     assert a.skip == ["gosi_local", "gojobs"] and a.only is None
+
+
+def test_run_passes_previous_cursor(tmp_path):
+    seen = []
+
+    def src(session, rules, today, cursor=None):
+        seen.append(cursor)
+        return FetchResult([], 1, cursor="77")
+
+    p = tmp_path / "j.json"
+    run(p, RULES, T, sources={"gojobs": src})
+    run(p, RULES, T, sources={"gojobs": src})
+    assert seen == [None, "77"]

@@ -48,10 +48,14 @@ def parse_list(html: str) -> list[Job]:
     return jobs
 
 
-def fetch(session, rules: Rules, today: date) -> FetchResult:
+def fetch(session, rules: Rules, today: date, cursor: str | None = None) -> FetchResult:
+    """증분 수집: 목록은 최신순이므로, 한 쪽의 모든 공고가 지난번 최대 번호(cursor) 이하면 멈춘다.
+    cursor가 없으면(첫 실행) 최근 LOOKBACK_DAYS일까지 읽는다. 어느 쪽이든 최대 MAX_PAGES쪽."""
+    seen_max = int(cursor) if cursor and cursor.isdigit() else None
     cutoff = (today - timedelta(days=LOOKBACK_DAYS)).isoformat()
-    seen: dict[str, Job] = {}
+    kept: dict[str, Job] = {}
     raw = 0
+    top = seen_max or 0
     for page in range(1, MAX_PAGES + 1):
         rows = parse_list(get_html(session, LIST_URL, params={"menuNo": "401", "searchJobsecode": "020", "pageIndex": page}))
         if page == 1 and not rows:
@@ -59,10 +63,14 @@ def fetch(session, rules: Rules, today: date) -> FetchResult:
         if not rows:
             break
         raw += len(rows)
+        sns = [int(j.id.split(":")[1]) for j in rows]
+        top = max(top, *sns)
         for j in rows:
             # 기관명(과학기술정보통신부 등)은 오탐이 많아 제목만 본다.
             if is_it(j.title, rules) and not is_job_followup(j.title, rules):
-                seen.setdefault(j.id, j)
+                kept.setdefault(j.id, j)
+        if seen_max is not None and all(sn <= seen_max for sn in sns):
+            break
         if all((j.posted_at or "") < cutoff for j in rows):
             break
-    return FetchResult(jobs=list(seen.values()), raw_count=raw)
+    return FetchResult(jobs=list(kept.values()), raw_count=raw, cursor=str(top) if top else None)

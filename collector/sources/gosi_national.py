@@ -43,7 +43,7 @@ def parse_list(html: str) -> list[Job]:
     return jobs
 
 
-def fetch(session, rules: Rules, today: date) -> FetchResult:
+def fetch(session, rules: Rules, today: date, cursor: str | None = None) -> FetchResult:
     rows = parse_list(get_html(session, LIST_URL))
     if not rows:
         raise SourceError("파싱 0건")

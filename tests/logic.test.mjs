@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { runDate, isNew, dday, parseKeywords, matchKeywords, sortJobs, splitJobs, staleSources } from "../site/logic.js";
+import { runDate, isNew, dday, parseKeywords, matchKeywords, sortJobs, splitJobs, staleSources, employmentType } from "../site/logic.js";
 
 test("runDate takes KST date part", () => assert.equal(runDate("2026-12-08T07:02:11+09:00"), "2026-12-08"));
 
@@ -35,6 +35,41 @@ test("matchKeywords case-insensitive over fields", () => {
   const j = { title: "전산(IT) 채용", org: "한국전력공사", region: "서울", career: "신입" };
   assert.deepEqual(matchKeywords(j, ["서울", "it", "경력"]), ["서울", "it"]);
   assert.deepEqual(matchKeywords(j, []), []);
+});
+
+test("employmentType from employment field", () => {
+  assert.equal(employmentType({ employment: "정규직" }), "regular");
+  assert.equal(employmentType({ employment: "정규직 외 1" }), "regular");
+  assert.equal(employmentType({ employment: "비정규직" }), "nonregular");
+  assert.equal(employmentType({ employment: "무기계약직 외 2" }), "nonregular");
+});
+
+test("employmentType inferred from title when no employment field", () => {
+  assert.equal(employmentType({ title: "2026년도 충북대학교 국가공무원 경력경쟁채용(전산9급) 공고" }), "regular");
+  assert.equal(employmentType({ title: "2026년 제5회 국립부경대학교 한시임기제 공무원(6호, 전산) 경력경쟁채용 공고" }), "nonregular");
+  assert.equal(employmentType({ title: "고용노동부 기간제 직업상담원 채용 공고" }), "nonregular");
+  assert.equal(employmentType({ title: "직원 채용 공고" }), null);
+});
+
+test("sortJobs: regular first, then unknown, then non-regular; deadline within", () => {
+  const r = sortJobs([
+    { id: "n1", employment: "비정규직", deadline: "2026-12-09" },
+    { id: "r2", employment: "정규직", deadline: "2026-12-20" },
+    { id: "u", title: "직원 채용", deadline: "2026-12-10" },
+    { id: "r1", employment: "정규직", deadline: "2026-12-12" },
+  ]);
+  assert.deepEqual(r.map(j => j.id), ["r1", "r2", "u", "n1"]);
+});
+
+test("splitJobs regularOnly", () => {
+  const items = [
+    { id: "r", kind: "job", employment: "정규직", deadline: "2026-12-20", source: "alio", title: "x" },
+    { id: "n", kind: "job", employment: "비정규직", deadline: "2026-12-20", source: "alio", title: "x" },
+    { id: "e", kind: "exam", posted_at: "2026-11-01", source: "gosi_local", title: "x" },
+  ];
+  const r = splitJobs(items, { showClosed: false, source: "all", query: "", regularOnly: true }, "2026-12-08");
+  assert.deepEqual(r.jobs.map(j => j.id), ["r"]);
+  assert.deepEqual(r.exams.map(j => j.id), ["e"]); // 시험 공고는 정규직 필터 대상 아님
 });
 
 test("sortJobs: deadline ascending, null last", () => {

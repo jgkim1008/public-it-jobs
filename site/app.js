@@ -1,7 +1,10 @@
-import { isNew, dday, parseKeywords, matchKeywords, splitJobs, staleSources } from "./logic.js";
+import { isNew, dday, parseKeywords, matchKeywords, splitJobs, staleSources, employmentType } from "./logic.js";
 
 const SOURCE_NAMES = { alio: "잡알리오", gojobs: "나라일터", gosi_national: "국가직 시험", gosi_local: "지방직 시험" };
 const STORE_KEY = "highlight";
+const REGULAR_KEY = "regularOnly";
+// 변화가 없으면 46시간마다만 커밋되므로(collector/changed.py) 경고 기준은 그보다 넉넉하게.
+const STALE_HOURS = 72;
 const $ = id => document.getElementById(id);
 
 const state = { data: null, today: kstToday() };
@@ -36,11 +39,11 @@ function fmtTime(iso) {
 function renderHeader() {
   const { updated_at, jobs, sources } = state.data;
   const newCount = jobs.filter(j => isNew(j, sources, updated_at)).length;
-  $("meta").textContent = `마지막 수집 ${fmtTime(updated_at)} · 새 공고 ${newCount}건`;
+  $("meta").textContent = `마지막 갱신 ${fmtTime(updated_at)} · 새 공고 ${newCount}건`;
 
   const alerts = $("alerts");
   alerts.replaceChildren();
-  const stale = new Set(staleSources(sources, new Date().toISOString(), 36));
+  const stale = new Set(staleSources(sources, new Date().toISOString(), STALE_HOURS));
   for (const [name, s] of Object.entries(sources)) {
     const label = SOURCE_NAMES[name] || name;
     if (!s.ok) alerts.append(el("p", "alert", `${label} 수집 실패: ${s.error || "알 수 없는 오류"}`));
@@ -78,6 +81,7 @@ function card(job, keywords, isExam) {
   const badges = el("div", "badges");
   if (isNew(job, state.data.sources, state.data.updated_at)) badges.append(el("span", "badge new", "NEW"));
   if (isExam) badges.append(el("span", "badge exam", "시험"));
+  else if (employmentType(job) === "regular") badges.append(el("span", "badge regular", "정규직"));
   for (const h of hits) badges.append(el("span", "badge match", h));
   if (badges.childElementCount) main.append(badges);
 
@@ -102,7 +106,7 @@ function card(job, keywords, isExam) {
 
 function renderList() {
   const keywords = parseKeywords($("highlight").value);
-  const opts = { showClosed: $("showClosed").checked, source: $("source").value, query: $("query").value };
+  const opts = { showClosed: $("showClosed").checked, source: $("source").value, query: $("query").value, regularOnly: $("regularOnly").checked };
   const { jobs, exams } = splitJobs(state.data.jobs, opts, state.today);
 
   $("jobsSection").hidden = opts.source === "exam";
@@ -119,6 +123,7 @@ function renderList() {
 
 async function main() {
   $("highlight").value = load(STORE_KEY);
+  $("regularOnly").checked = load(REGULAR_KEY) === "1";
   try {
     const res = await fetch("jobs.json", { cache: "no-store" });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -131,6 +136,7 @@ async function main() {
   renderHeader();
   renderList();
   $("highlight").addEventListener("input", () => { save(STORE_KEY, $("highlight").value); renderList(); });
+  $("regularOnly").addEventListener("input", () => { save(REGULAR_KEY, $("regularOnly").checked ? "1" : ""); renderList(); });
   for (const id of ["source", "query", "showClosed"]) $(id).addEventListener("input", renderList);
 }
 

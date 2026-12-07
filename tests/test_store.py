@@ -115,3 +115,12 @@ def test_failed_source_old_jobs_not_pruned():
     old_job = job("alio:1", deadline="2026-10-01", first_seen="2026-09-01")
     out = merge({"jobs": [old_job.to_dict()]}, {"alio": SourceError("x")}, T, NOW)
     assert [j["id"] for j in out["jobs"]] == ["alio:1"]
+
+
+def test_cursor_saved_and_kept_on_failure():
+    out = merge(None, {"gojobs": FetchResult([], 10, cursor="401367")}, T, NOW)
+    assert out["sources"]["gojobs"]["cursor"] == "401367"
+    out2 = merge(out, {"gojobs": SourceError("x")}, T, NOW)
+    assert out2["sources"]["gojobs"]["cursor"] == "401367"
+    out3 = merge(out, {"gojobs": FetchResult([], 10)}, T, NOW)  # cursor 없는 결과는 이전 값 유지
+    assert out3["sources"]["gojobs"]["cursor"] == "401367"

@@ -47,7 +47,7 @@ def parse_list(html: str) -> list[Job]:
     return jobs
 
 
-def fetch(session, rules: Rules, today: date) -> FetchResult:
+def fetch(session, rules: Rules, today: date, cursor: str | None = None) -> FetchResult:
     seen: dict[str, Job] = {}
     raw = 0
     for page in range(1, MAX_PAGES + 1):

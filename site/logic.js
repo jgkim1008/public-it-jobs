@@ -35,20 +35,39 @@ export function matchKeywords(job, keywords) {
   return keywords.filter(k => text.includes(k.toLowerCase()));
 }
 
+const NONREGULAR_WORDS = /기간제|임기제|계약직|계약근로|한시|대체|단기|인턴|시간선택|공무직|무기계약|위촉|아르바이트/;
+const REGULAR_WORDS = /공무원|공채|경력경쟁|공개경쟁|정규직/;
+
+// "regular" | "nonregular" | null(알 수 없음).
+// 고용형태 칸(잡알리오)이 있으면 그것으로, 없으면(나라일터) 제목의 단어로 추정한다.
+export function employmentType(job) {
+  if (job.employment) return /(^|[^비])정규직/.test(job.employment) ? "regular" : "nonregular";
+  const t = job.title || "";
+  if (/(^|[^비])정규직/.test(t)) return "regular";
+  if (NONREGULAR_WORDS.test(t)) return "nonregular";
+  if (REGULAR_WORDS.test(t)) return "regular";
+  return null;
+}
+
+const EMPLOYMENT_RANK = { regular: 0, null: 1, nonregular: 2 };
+
 export function sortJobs(jobs) {
   return [...jobs].sort((a, b) => {
+    const ra = EMPLOYMENT_RANK[employmentType(a)], rb = EMPLOYMENT_RANK[employmentType(b)];
+    if (ra !== rb) return ra - rb;
     if (!a.deadline !== !b.deadline) return a.deadline ? -1 : 1;
     return (a.deadline || "").localeCompare(b.deadline || "") || (a.id || "").localeCompare(b.id || "");
   });
 }
 
-export function splitJobs(all, { showClosed, source, query }, today) {
+export function splitJobs(all, { showClosed, source, query, regularOnly = false }, today) {
   const q = (query || "").trim().toLowerCase();
   const hit = j => !q || haystack(j).includes(q);
   let jobs = [], exams = [];
   if (source !== "exam") {
     jobs = all.filter(j => j.kind === "job" && (source === "all" || j.source === source) && hit(j)
-      && (showClosed || !j.deadline || j.deadline >= today));
+      && (showClosed || !j.deadline || j.deadline >= today)
+      && (!regularOnly || employmentType(j) === "regular"));
   }
   if (source === "all" || source === "exam") {
     exams = all.filter(j => j.kind === "exam" && hit(j))

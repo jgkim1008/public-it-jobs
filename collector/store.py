@@ -45,6 +45,7 @@ def merge(old: dict | None, results: dict[str, FetchResult | Exception], today: 
                 "count": 0,  # 아래에서 저장 건수로 채움
                 "error": str(res),
                 "last_success": prev.get("last_success"),
+                "cursor": prev.get("cursor"),
             }
             continue
         for j in res.jobs:
@@ -52,7 +53,14 @@ def merge(old: dict | None, results: dict[str, FetchResult | Exception], today: 
             j.first_seen = (existing.first_seen if existing else None) or today_s
             by_id[j.id] = j
             listed.add(j.id)
-        sources[name] = {"ok": True, "raw_count": res.raw_count, "count": len(res.jobs), "error": None, "last_success": now_iso}
+        sources[name] = {
+            "ok": True,
+            "raw_count": res.raw_count,
+            "count": len(res.jobs),
+            "error": None,
+            "last_success": now_iso,
+            "cursor": res.cursor if res.cursor is not None else prev.get("cursor"),
+        }
 
     # 정리는 이번에 수집에 성공한 출처의 공고에만 적용한다.
     # 실패했거나 이번에 돌리지 않은 출처(예: Mac 전용 지방직)는 그대로 두고, 그 출처가 성공할 때 정리된다.

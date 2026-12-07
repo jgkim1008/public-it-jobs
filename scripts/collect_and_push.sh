@@ -12,8 +12,13 @@ for attempt in 1 2 3; do
     echo "git fetch 실패 (시도 $attempt)"; sleep 5; continue
   fi
   "$PY" -m collector.main "$@"; code=$?
+  # 수집 시각만 바뀐 경우는 커밋하지 않는다(공고·상태 변화, 또는 46시간 하트비트일 때만 커밋).
+  prev=$(mktemp); git show HEAD:data/jobs.json > "$prev" 2>/dev/null || : > "$prev"
+  if ! "$PY" -m collector.changed "$prev" data/jobs.json; then
+    rm -f "$prev"; git checkout -q -- data/jobs.json; echo "의미 있는 변화 없음 (커밋 생략)"; exit "$code"
+  fi
+  rm -f "$prev"
   git add data/jobs.json
-  if git diff --cached --quiet; then echo "변경 없음"; exit "$code"; fi
   git commit -q -m "data: $(TZ=Asia/Seoul date +%F) 수집 ($*)"
   if git push -q origin HEAD:main; then echo "push 완료"; exit "$code"; fi
   echo "push 실패 (시도 $attempt), 다시 수집"; sleep 5
