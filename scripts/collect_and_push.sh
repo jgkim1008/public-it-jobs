@@ -6,6 +6,7 @@
 set -u
 cd "$(dirname "$0")/.."
 PY="$1"; shift
+echo "=== $(TZ=Asia/Seoul date '+%F %T') 수집 시작 ($*)"
 for attempt in 1 2 3; do
   if ! { git fetch -q origin main && git reset -q --hard origin/main; }; then
     echo "git fetch 실패 (시도 $attempt)"; sleep 5; continue
