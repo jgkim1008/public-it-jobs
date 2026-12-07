@@ -1,0 +1,14 @@
+[project]
+name = "public-it-jobs"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = ["requests>=2.31", "beautifulsoup4>=4.12", "PyYAML>=6.0"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.setuptools]
+packages = ["collector", "collector.sources"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
