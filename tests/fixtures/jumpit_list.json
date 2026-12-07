@@ -1,0 +1,102 @@
+{
+ "result": {
+  "totalCount": 4,
+  "page": 1,
+  "positions": [
+   {
+    "id": 55775597,
+    "jobCategory": "빅데이터 엔지니어",
+    "title": "데이터 플랫폼 엔지니어",
+    "companyName": "로그프레소",
+    "techStacks": [
+     "Elasticsearch",
+     "Kafka",
+     "Kubernetes",
+     "AWS"
+    ],
+    "newcomer": false,
+    "minCareer": 5,
+    "maxCareer": 20,
+    "locations": [
+     "서울 마포구"
+    ],
+    "alwaysOpen": false,
+    "closedAt": "2027-01-05T23:59:59",
+    "serialNumber": "1218624069"
+   },
+   {
+    "id": 55772352,
+    "jobCategory": "웹 풀스택 개발자,서버/백엔드 개발자",
+    "title": "Cybersecurity GRC Manager",
+    "companyName": "센트비",
+    "techStacks": [
+     "Confluence",
+     "Jira",
+     "Microsoft Excel",
+     "Microsoft Office 365",
+     "AWS",
+     "AI/인공지능",
+     "ISMS",
+     "CISSP",
+     "CISA",
+     "Google Workspace"
+    ],
+    "newcomer": false,
+    "minCareer": 1,
+    "maxCareer": 3,
+    "locations": [
+     "서울 영등포구"
+    ],
+    "alwaysOpen": false,
+    "closedAt": "2027-01-05T23:59:59",
+    "serialNumber": "6188800279"
+   },
+   {
+    "id": 55775083,
+    "jobCategory": "인공지능/머신러닝,빅데이터 엔지니어",
+    "title": "Sr.AI&Data Analysis Specialist_11y~",
+    "companyName": "피엠인터내셔널코리아",
+    "techStacks": [
+     "AWS",
+     "NoSql",
+     "SQL",
+     "AZURE",
+     "NLP",
+     "Tableau"
+    ],
+    "newcomer": false,
+    "minCareer": 11,
+    "maxCareer": 15,
+    "locations": [
+     "서울 영등포구"
+    ],
+    "alwaysOpen": false,
+    "closedAt": "2027-01-05T23:59:59",
+    "serialNumber": "7938800997"
+   },
+   {
+    "id": 1,
+    "jobCategory": "인공지능/머신러닝,빅데이터 엔지니어",
+    "title": "백엔드 개발자",
+    "companyName": "피엠인터내셔널코리아",
+    "techStacks": [
+     "AWS",
+     "NoSql",
+     "SQL",
+     "AZURE",
+     "NLP",
+     "Tableau"
+    ],
+    "newcomer": false,
+    "minCareer": 11,
+    "maxCareer": 15,
+    "locations": [
+     "서울 영등포구"
+    ],
+    "alwaysOpen": true,
+    "closedAt": null,
+    "serialNumber": "7938800997"
+   }
+  ]
+ }
+}

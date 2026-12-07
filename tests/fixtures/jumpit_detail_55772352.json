@@ -1,0 +1,39 @@
+{
+ "result": {
+  "id": 55772352,
+  "title": "Cybersecurity GRC Manager",
+  "companyName": "센트비",
+  "welfares": "혜택 및 복지\r\n \r\n1. 풍성한 사내 지원 제도\r\n• 연 180만 원 문화생활비 지원\r\n• 야근 택시비, 식사비 지원\r\n• 의료 복지/호텔 제휴 지원\r\n• SentBe 서비스 송금 수수료 무료 쿠폰 제공\r\n \r\n2. 다양한 휴가 지원 제도\r\n• 장기근속 대상자 리프레쉬 휴가 및 지원금 지원 (최대 15일, 최대 350만 원 지원)\r\n• 창립기념일 휴가 (6/12)\r\n• 생일 휴가\r\n• 입사 기념일 휴가\r\n• 이사 휴가\r\n• 건강검진 휴가 \r\n\r\n3. 센트비안의 문화 활동\r\n• 전사 타운홀 미팅 진행 (월 1회)\r\n• 사내 스터디 운영\r\n• 독서 모임 제도 운영",
+  "tags": [
+   {
+    "id": "com_111",
+    "name": "시리즈B 투자유치",
+    "emoticon": "invest"
+   },
+   {
+    "id": "com_144",
+    "name": "연봉상승률 10% 이상",
+    "emoticon": "salary"
+   },
+   {
+    "id": "com_131",
+    "name": "스타트업",
+    "emoticon": "scale"
+   },
+   {
+    "id": "com_126",
+    "name": "5호선 역세권 기업",
+    "emoticon": "subway"
+   },
+   {
+    "id": "com_147",
+    "name": "평균연봉 6,000 이상",
+    "emoticon": "salary"
+   }
+  ],
+  "publishedAt": "2026-12-07 00:00:00",
+  "closedAt": "2027-01-05 23:59:59",
+  "alwaysOpen": false,
+  "serialNumber": "6188800279"
+ }
+}

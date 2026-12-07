@@ -23,6 +23,10 @@ class Job:
     employment: str | None = None
     first_seen: str | None = None
     it_fields: list[str] | None = None  # 잡알리오: 상세에서 찾은 IT 채용분야. None = 상세 확인 전
+    employees: int | None = None  # 민간: 국민연금 가입자 수
+    avg_salary: int | None = None  # 민간: 추정 평균연봉(만 원)
+    perks: list[str] | None = None  # 민간: 공고에서 찾은 근무제(4.5일제 등). None = 상세 확인 전
+    company_tags: list[str] | None = None  # 민간: 통과에 쓴 회사 태그(대기업 등)
 
     def to_dict(self) -> dict:
         return asdict(self)
