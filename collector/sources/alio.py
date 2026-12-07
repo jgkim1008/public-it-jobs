@@ -1,4 +1,7 @@
-"""잡알리오(공공기관 채용정보) — NCS 정보통신(R600020) 진행중 공고."""
+"""잡알리오(공공기관 채용정보) — NCS 정보통신(R600020) 진행중 공고 중, 상세 페이지의 채용분야로 IT인 것.
+
+잡알리오는 공고 단위로 NCS 대분류를 여러 개 붙이므로(예: 수자원공사 특수직에 정보통신 포함 6개)
+목록만으로는 IT 여부를 알 수 없다. 처음 보는 공고만 상세 페이지를 열어 판정하고 결과를 기억한다."""
 from __future__ import annotations
 
 from datetime import date
@@ -7,8 +10,8 @@ from bs4 import BeautifulSoup
 
 from collector.dates import parse_date
 from collector.http import get_html
-from collector.models import FetchResult, Job, SourceError
-from collector.rules import Rules, guess_career
+from collector.models import FetchResult, Job, SourceError, SourcePrev
+from collector.rules import Rules, guess_career, is_it
 from collector.text import clean
 
 SOURCE = "alio"
@@ -47,8 +50,21 @@ def parse_list(html: str) -> list[Job]:
     return jobs
 
 
-def fetch(session, rules: Rules, today: date, cursor: str | None = None) -> FetchResult:
-    seen: dict[str, Job] = {}
+def parse_detail(html: str) -> str:
+    """상세 페이지에서 채용분야(전형별 표의 th.interviewName)와 근무분야를 한 문자열로."""
+    soup = BeautifulSoup(html, "html.parser")
+    parts = [clean(th.get_text(" ")) for th in soup.select("th.interviewName")]
+    for th in soup.find_all("th"):
+        if clean(th.get_text()) == "근무분야":
+            td = th.find_next_sibling("td")
+            if td:
+                parts.append(clean(td.get_text(" ")))
+    return " / ".join(p for p in parts if p)
+
+
+def fetch(session, rules: Rules, today: date, prev: SourcePrev | None = None) -> FetchResult:
+    prev = prev or SourcePrev()
+    listed: dict[str, Job] = {}
     raw = 0
     for page in range(1, MAX_PAGES + 1):
         rows = parse_list(get_html(session, LIST_URL, params={"pageNo": page, "detail_code": "R600020", "ing": "2"}))
@@ -56,8 +72,21 @@ def fetch(session, rules: Rules, today: date, cursor: str | None = None) -> Fetc
             raise SourceError("파싱 0건")
         raw += len(rows)
         for j in rows:
-            seen.setdefault(j.id, j)
+            listed.setdefault(j.id, j)
         if len(rows) < PAGE_SIZE:
             break
-    # 키워드 필터 없음: NCS 정보통신 분류를 그대로 믿는다(놓치지 않기 우선).
-    return FetchResult(jobs=list(seen.values()), raw_count=raw)
+
+    kept, rejected = [], []
+    for j in listed.values():
+        if j.id in prev.known_ids:
+            kept.append(j)
+            continue
+        if j.id in prev.rejected:
+            rejected.append(j.id)
+            continue
+        try:
+            detail = parse_detail(get_html(session, j.url))
+        except SourceError:
+            continue  # 판정 보류: 다음 수집에서 다시 확인
+        (kept.append(j) if is_it(f"{j.title} / {detail}", rules, rules.alio_keywords) else rejected.append(j.id))
+    return FetchResult(jobs=kept, raw_count=raw, rejected=rejected)

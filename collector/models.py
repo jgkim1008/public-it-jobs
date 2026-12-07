@@ -32,8 +32,17 @@ class Job:
         return cls(**{k: v for k, v in d.items() if k in names})
 
 
+@dataclass(frozen=True)
+class SourcePrev:
+    """지난 수집에서 이어받는 정보(증분 수집용)."""
+    cursor: str | None = None  # 출처별 "여기까지 봤다" 표시(나라일터: 최대 공고 번호)
+    known_ids: frozenset[str] = frozenset()  # 이미 저장된(통과한) 공고
+    rejected: frozenset[str] = frozenset()  # 상세 확인 결과 IT가 아니라고 판정된 공고
+
+
 @dataclass
 class FetchResult:
     jobs: list[Job] = field(default_factory=list)  # 필터 후
     raw_count: int = 0  # 파싱된 원본 행 수
     cursor: str | None = None  # 다음 수집에서 "여기까지는 이미 봤다"를 판단하는 값(출처별 의미)
+    rejected: list[str] | None = None  # 상세 확인으로 제외한 공고 ID(현재 목록에 있는 것만). None = 추적 안 함

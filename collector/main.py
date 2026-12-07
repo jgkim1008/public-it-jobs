@@ -9,7 +9,7 @@ from pathlib import Path
 
 from collector.dates import now_kst_iso, today_kst
 from collector.http import make_session
-from collector.models import SourceError
+from collector.models import SourceError, SourcePrev
 from collector.rules import load_rules
 from collector.sources import SOURCES
 from collector.store import merge
@@ -33,11 +33,22 @@ def run(
     data_path = Path(data_path)
     old = json.loads(data_path.read_text("utf-8")) if data_path.exists() else None
     prev_status = (old or {}).get("sources", {})
+    old_jobs = (old or {}).get("jobs", [])
+
+    def prev_for(name: str) -> SourcePrev:
+        st = prev_status.get(name, {})
+        # rejected 기록이 있어야 저장된 공고가 판정을 거친 것으로 본다(예전 방식 데이터는 다시 확인).
+        checked = st.get("rejected") is not None
+        return SourcePrev(
+            cursor=st.get("cursor"),
+            known_ids=frozenset(j["id"] for j in old_jobs if j.get("source") == name) if checked else frozenset(),
+            rejected=frozenset(st.get("rejected") or []),
+        )
 
     results = {}
     for name in names:
         try:
-            results[name] = sources[name](session, rules, today, prev_status.get(name, {}).get("cursor"))
+            results[name] = sources[name](session, rules, today, prev_for(name))
         except SourceError as e:
             results[name] = e
         except Exception as e:  # 한 출처의 버그가 다른 출처를 막지 않게

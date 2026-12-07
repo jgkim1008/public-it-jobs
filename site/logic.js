@@ -41,9 +41,9 @@ const REGULAR_WORDS = /공무원|공채|경력경쟁|공개경쟁|정규직/;
 // "regular" | "nonregular" | null(알 수 없음).
 // 고용형태 칸(잡알리오)이 있으면 그것으로, 없으면(나라일터) 제목의 단어로 추정한다.
 export function employmentType(job) {
-  if (job.employment) return /(^|[^비])정규직/.test(job.employment) ? "regular" : "nonregular";
   const t = job.title || "";
-  if (/(^|[^비])정규직/.test(t)) return "regular";
+  if (/(^|[^비])정규직/.test(t)) return "regular"; // 제목에 정규직이 명시되면 우선(고용형태 칸이 "비정규직 외 1"처럼 섞인 경우)
+  if (job.employment) return /(^|[^비])정규직/.test(job.employment) ? "regular" : "nonregular";
   if (NONREGULAR_WORDS.test(t)) return "nonregular";
   if (REGULAR_WORDS.test(t)) return "regular";
   return null;

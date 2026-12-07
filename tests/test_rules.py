@@ -52,3 +52,11 @@ def test_is_it_exclusion_does_not_erase_real_it_terms(R):
     assert is_it("정보보안관제센터 기간제근로자 채용", R)
     assert is_it("정보보안요원 채용", R)
     assert is_it("정보보안공사 감리 채용", R)
+
+
+def test_alio_keywords_used_for_detail_text(R):
+    assert R.alio_keywords and "방송통신" not in R.alio_keywords and "정보통신" not in R.alio_keywords
+    assert is_it("한국자활복지개발원 / (무기계약직) 정보기술", R, R.alio_keywords)
+    assert not is_it("한전KDN 전력통신 업무보조원 / 현장보조원 / 계약직", R, R.alio_keywords)
+    assert not is_it("한국방송통신전파진흥원 시니어인턴", R, R.alio_keywords)
+    assert is_it("근무분야 일반직,전산직,계약직", R, R.alio_keywords)

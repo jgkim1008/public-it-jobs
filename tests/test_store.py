@@ -124,3 +124,12 @@ def test_cursor_saved_and_kept_on_failure():
     assert out2["sources"]["gojobs"]["cursor"] == "401367"
     out3 = merge(out, {"gojobs": FetchResult([], 10)}, T, NOW)  # cursor 없는 결과는 이전 값 유지
     assert out3["sources"]["gojobs"]["cursor"] == "401367"
+
+
+def test_rejected_saved_and_removes_stored_jobs():
+    old = {"jobs": [job("alio:1", first_seen="2026-12-01").to_dict(), job("alio:2", first_seen="2026-12-01").to_dict()]}
+    out = merge(old, {"alio": FetchResult([job("alio:1")], 2, rejected=["alio:2"])}, T, NOW)
+    assert [j["id"] for j in out["jobs"]] == ["alio:1"]
+    assert out["sources"]["alio"]["rejected"] == ["alio:2"]
+    out2 = merge(out, {"alio": SourceError("x")}, T, NOW)
+    assert out2["sources"]["alio"]["rejected"] == ["alio:2"]

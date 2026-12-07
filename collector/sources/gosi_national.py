@@ -8,7 +8,7 @@ from bs4 import BeautifulSoup
 
 from collector.dates import parse_date
 from collector.http import get_html
-from collector.models import FetchResult, Job, SourceError
+from collector.models import FetchResult, Job, SourceError, SourcePrev
 from collector.rules import Rules, is_exam_notice
 from collector.text import clean
 
@@ -43,7 +43,7 @@ def parse_list(html: str) -> list[Job]:
     return jobs
 
 
-def fetch(session, rules: Rules, today: date, cursor: str | None = None) -> FetchResult:
+def fetch(session, rules: Rules, today: date, prev: SourcePrev | None = None) -> FetchResult:
     rows = parse_list(get_html(session, LIST_URL))
     if not rows:
         raise SourceError("파싱 0건")

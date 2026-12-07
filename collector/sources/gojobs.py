@@ -8,7 +8,7 @@ from bs4 import BeautifulSoup
 
 from collector.dates import parse_date
 from collector.http import get_html
-from collector.models import FetchResult, Job, SourceError
+from collector.models import FetchResult, Job, SourceError, SourcePrev
 from collector.rules import Rules, guess_career, is_it, is_job_followup
 from collector.text import clean
 
@@ -48,9 +48,10 @@ def parse_list(html: str) -> list[Job]:
     return jobs
 
 
-def fetch(session, rules: Rules, today: date, cursor: str | None = None) -> FetchResult:
+def fetch(session, rules: Rules, today: date, prev: SourcePrev | None = None) -> FetchResult:
     """증분 수집: 목록은 최신순이므로, 한 쪽의 모든 공고가 지난번 최대 번호(cursor) 이하면 멈춘다.
     cursor가 없으면(첫 실행) 최근 LOOKBACK_DAYS일까지 읽는다. 어느 쪽이든 최대 MAX_PAGES쪽."""
+    cursor = prev.cursor if prev else None
     seen_max = int(cursor) if cursor and cursor.isdigit() else None
     cutoff = (today - timedelta(days=LOOKBACK_DAYS)).isoformat()
     kept: dict[str, Job] = {}

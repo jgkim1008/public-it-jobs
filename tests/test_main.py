@@ -65,11 +65,38 @@ def test_parse_args():
 def test_run_passes_previous_cursor(tmp_path):
     seen = []
 
-    def src(session, rules, today, cursor=None):
-        seen.append(cursor)
+    def src(session, rules, today, prev=None):
+        seen.append(prev.cursor)
         return FetchResult([], 1, cursor="77")
 
     p = tmp_path / "j.json"
     run(p, RULES, T, sources={"gojobs": src})
     run(p, RULES, T, sources={"gojobs": src})
     assert seen == [None, "77"]
+
+
+def test_run_passes_known_and_rejected_ids(tmp_path):
+    got = []
+
+    def src(session, rules, today, prev=None):
+        got.append(prev)
+        return FetchResult([job("alio:1")], 3, rejected=["alio:2"])
+
+    p = tmp_path / "j.json"
+    run(p, RULES, T, sources={"alio": src})
+    run(p, RULES, T, sources={"alio": src})
+    assert got[1].known_ids == {"alio:1"} and got[1].rejected == {"alio:2"}
+
+
+def test_known_ids_ignored_until_detail_check_has_run(tmp_path):
+    # 예전 방식으로 저장된 공고(상태에 rejected 기록 없음)는 다시 확인해야 한다
+    p = tmp_path / "j.json"
+    p.write_text(json.dumps({"jobs": [job("alio:1").to_dict()], "sources": {"alio": {"ok": True, "last_success": "x"}}}))
+    got = []
+
+    def src(session, rules, today, prev=None):
+        got.append(prev)
+        return FetchResult([], 1, rejected=["alio:1"])
+
+    run(p, RULES, T, sources={"alio": src})
+    assert got[0].known_ids == frozenset()

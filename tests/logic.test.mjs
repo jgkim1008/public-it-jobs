@@ -44,6 +44,11 @@ test("employmentType from employment field", () => {
   assert.equal(employmentType({ employment: "무기계약직 외 2" }), "nonregular");
 });
 
+test("employmentType: title saying 정규직 wins over mixed employment field", () => {
+  assert.equal(employmentType({ employment: "비정규직 외 1", title: "2026년도 한국자산관리공사 정규직 및 전문계약직 채용공고" }), "regular");
+  assert.equal(employmentType({ employment: "비정규직", title: "한전KDN(주) 충북사업처 배전자동화 비정규직 모집공고" }), "nonregular");
+});
+
 test("employmentType inferred from title when no employment field", () => {
   assert.equal(employmentType({ title: "2026년도 충북대학교 국가공무원 경력경쟁채용(전산9급) 공고" }), "regular");
   assert.equal(employmentType({ title: "2026년 제5회 국립부경대학교 한시임기제 공무원(6호, 전산) 경력경쟁채용 공고" }), "nonregular");

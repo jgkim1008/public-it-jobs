@@ -2,6 +2,7 @@ from datetime import date
 
 import pytest
 
+from collector.models import SourcePrev
 from collector.sources import gojobs
 from conftest import read
 
@@ -87,7 +88,7 @@ def test_gojobs_stops_at_first_page_fully_seen(monkeypatch, R):
         return pages.get(params["pageIndex"], pages[2])
 
     monkeypatch.setattr(gojobs, "get_html", fake)
-    res = gojobs.fetch(None, R, date(2026, 12, 7), "401300")
+    res = gojobs.fetch(None, R, date(2026, 12, 7), SourcePrev(cursor="401300"))
     assert calls == [1, 2]
     assert res.cursor == "401367"
 
@@ -100,5 +101,5 @@ def test_gojobs_nothing_new_reads_one_page(monkeypatch, R):
         return read("gojobs_list.html")
 
     monkeypatch.setattr(gojobs, "get_html", fake)
-    res = gojobs.fetch(None, R, date(2026, 12, 7), "401367")
+    res = gojobs.fetch(None, R, date(2026, 12, 7), SourcePrev(cursor="401367"))
     assert calls == [1] and res.cursor == "401367"

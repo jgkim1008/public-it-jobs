@@ -1,0 +1,789 @@
+
+
+
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ko">
+<head>
+<title>공공기관 채용정보시스템</title>
+<meta charset="UTF-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=Edge">
+
+<link rel="stylesheet" type="text/css" href="/css/css.css" media="all" />
+<link rel="stylesheet" type="text/css" href="/css/jquery.ui.datepicker.css" />	
+<link rel="stylesheet" type="text/css" href="/css/lib/select2.min.css" />
+<link rel="stylesheet" type="text/css" href="/css/swiper/swiper.min.css" />
+<link rel="stylesheet" type="text/css" href="/css/swiper/swiper2.min.css" />
+
+    <script type="text/javascript" src="/js/js.js"></script>
+
+
+	<script type="text/javascript" src="/js/lib/jquery-1.11.1.min.js"></script>
+	<script type="text/javascript" src="/js/lib/jquery-ui-1.10.3.min.js"></script>
+	<script type="text/javascript" src="/js/lib/jquery.blockUI.js"></script>		
+	<script type="text/javascript" src="/js/lib/jquery.ui.datepicker.js"></script>
+	<script type="text/javascript" src="/js/lib/select2.full.js"></script>
+
+	
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</head>
+<body>
+
+	
+
+
+
+
+
+
+
+
+
+
+
+
+<script type="text/javascript">			
+/* 	var Tmenu_2deps_display = "N";//2차메뉴 숨김여부(Y,N)
+	var Tmenu_code = "";//메뉴코드KO_02_01_01
+	var Tmenu_width = "N";//1차메뉴 자동크기
+	var Tmenu_left = [
+		"220",	//01 하위메뉴
+		"180",	//02 하위메뉴
+		"280",	//03 하위메뉴
+		"180",	//04 하위메뉴
+	];
+	Tmenu_setting(Tmenu_2deps_display,Tmenu_code,Tmenu_width,Tmenu_left);//실행		 */
+	
+/* 	 */
+	//접속한기기가 iPhone, iPod, Windows CE, Symbian, BlackBerry, Android일 경우에는 mobile2.jsp로 연결된다.
+	
+	
+	
+	function mobileCheck() {
+		
+		if("" == "sesstionPC"){
+			
+		}else if(navigator.userAgent.match(/iPhone/i)
+			||navigator.userAgent.match(/iPod/i)
+			||navigator.userAgent.match(/Windows CE/i)
+			||navigator.userAgent.match(/Symbian/i)
+			||navigator.userAgent.match(/BlackBerry/i)
+			||navigator.userAgent.match(/Android/i)
+		) {
+			//alert("현재접속한 브라우저는  :"+navigator.userAgent); 		
+			window.location.href="/mobile2021/home.do";
+		} 
+	}
+	mobileCheck();
+/* 	 */
+</script>
+
+
+
+
+<h3 class="dis_hide">건너뛰기영역</h3>
+	<a href="#content" class="skip">본문바로가기</a>
+
+<div id="wrap">						
+	<div class="gnb_bg"></div>
+	<div id="header_wrap">
+		<h1 class="eg">이 누리집은 대한민국 공식 전자정부 누리집입니다.</h1>
+		<div id="header">
+			<h1>
+				<a href="/home.do"><img src="/images/common/img_t_logo.gif" alt="JOB-ALIO 공공기관 채용정보시스템" /></a>
+			</h1>
+			<div id="etc">
+				<ul>
+
+					
+					<li><a href="/login.do">로그인</a></li>
+					
+	
+						
+				
+					<li class="etc_end"><a href="/sitemap.do">전체메뉴</a></li>
+				</ul>
+			</div>
+
+			<h2 class="dis_hide">홈페이지 주메뉴</h2>
+			<div id="gnb">
+				<ul>
+					<li><a href="/recruit.do"><img
+							src="/images/common/gnb/gnb_01.gif" alt="공공기관 채용정보" /></a>
+							<ul class="menu01">
+								<li><a href="/recruit.do">공공기관 채용정보</a></li>
+							</ul>
+					</li>
+					<li><a href="/information.do"><img src="/images/common/gnb/gnb_02.gif" alt="공공기관 정보" /></a>
+						<ul class="menu02">
+							<li><a href="/information.do">공공기관이란</a></li>
+							<li><a href="/orginfo.do">공공기관정보</a></li>
+							<li><a href="/orgcompare.do">공공기관비교</a></li>
+						</ul></li>
+					
+					<li><a href="http://www.publicjob.kr" target="_blank"><img
+							src="/images/common/gnb/gnb_03.gif" alt="공공기관 채용정보박람회" /></a>
+						<ul class="menu03">
+							<li><a href="http://www.publicjob.kr" target="_blank">공공기관 채용정보박람회</a></li>
+							<li></li>
+							<li></li>
+							<li></li>
+							<li></li>
+							
+							<!-- <li><a href="/schedule.do">전체일정표</a></li>
+							<li><a href="/map.do">오시는 길</a></li> -->
+						</ul></li>
+					<li><a href="/introduce.do"><img
+							src="/images/common/gnb/gnb_04.gif" alt="JOB-ALIO 소개" /></a>
+						<ul class="menu04">
+							<li><a href="/introduce.do">JOB-ALIO 소개</a></li>
+							<li><a href="/notice.do">공지사항</a></li>
+						</ul></li>
+				</ul>
+			</div>
+		
+	</div>
+	</div>
+				
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	
+	
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script type="text/javascript">
+	var Tmenu_2deps_display = "N";//2차메뉴 숨김여부(Y,N)
+	var Tmenu_code = "01_01_01";//메뉴코드KO_02_01_01
+	var Tmenu_width = "N";//1차메뉴 자동크기
+	var Tmenu_left = [ "220", //01 하위메뉴
+	"180", //02 하위메뉴
+	"280", //03 하위메뉴
+	"180", //04 하위메뉴
+	];
+	Tmenu_setting(Tmenu_2deps_display, Tmenu_code, Tmenu_width, Tmenu_left);//실행			
+
+	$(document)
+			.ready(
+					function() {
+						
+						
+						
+
+						
+
+						
+
+						
+						
+						
+
+						
+
+						
+						
+						
+							$('#contentRV #txt .topInfo .infoRegister p.infoLink').css("width", "83%");
+						
+					});
+</script>
+
+<div id="container01">
+	<!-- 콘텐츠 시작 -->
+	<div id="contentRV">
+		<div id="txt">
+			<h3>공공기관 채용정보</h3>
+			<div class="topInfo">
+				<h2>한전KDN</h2>
+				<div>
+					
+						
+							<span class="ing"><img class="recruitvIng" src="/images/common/recruitvIng.png"></span>
+						
+						
+					
+					<p class="titleH2" title="한전KDN(주) 강원사업처  전력통신 업무보조원 모집공고"> 
+						한전KDN(주) 강원사업처  전력통신 업무보조원 모집공고
+					</p>
+				</div>
+				<div class="infoRegister">
+					<p class="infoLink">공고 URL :
+						
+							
+							
+									<a href="http://없음 " target="_blank"  style="color:#003774">없음 </a>
+							
+						
+					</p>
+					
+				</div>
+			</div>
+			
+			<div class="detailTxt">
+				<table>
+					<colgroup>
+						<col style="width: 15%" />
+						<col style="width: 35%" />
+						<col style="width: 15%" />
+						<col style="width: 35%" />
+					</colgroup>
+					<tbody>
+						<tr>
+							<th>표준직무(NCS)</th>
+							<td><p>정보통신</p></td>
+							<th>학력정보</th>
+							<td>학력무관</td>
+						</tr>
+						<tr>
+							<th>근무분야</th>
+							<td>계약직</td>
+							<th>채용구분</th>
+							<td>신입+경력</td>
+						</tr>
+						<tr>
+							<th>고용형태</th>
+							<td>비정규직</td>
+							<th>대체인력여부</th>
+							<td>
+								
+									
+									
+										아니오
+									
+								
+							</td>
+						</tr>
+						<tr>
+							<th>근무지</th>
+							<td>강원</td>
+							<th>급여정보</th>
+							<td>
+								<p class="moneyInfo"><a href="https://alio.go.kr/item/itemReportTerm.do?apbaId=C0306&reportFormRootNo=2060" target="_blank">신입 / 평균</a></p>
+							</td>
+						</tr>
+						<tr>
+							<th>채용인원</th>
+							<td>1명</td>
+							<th>우대조건</th>
+							<td>전산설비(PC,PRT,노트북 등)유지보수 및 ICT관련 업무 유경험자(100일 이상), 운전면허 소지자 </td>
+						</tr>
+						<tr>
+							<th>채용기간</th>
+							<td>
+								26.12.07 ~ 26.12.20
+							</td>
+							<th>등록일</th>
+							<td>2026.12.07</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+			<div class="benner">
+				<h4><strong>'한전KDN'</strong>에서 진행중인 채용공고<small>(최근 1개월 이전 공고)</small></h4>
+<!-- 				<span>더보기<img src="/images/common/jobplus.png;"></span> -->
+				<a href="javascript:fn_search();"><span>더보기<img src="/images/common/jobplus.png;"></span></a>
+			</div>
+			<div id="contentTab">
+				<ul class="tabsContent">
+					<li class="tab-link tab-1 on" data-tab="tab-1" data_typ_value="">상세요강 전체보기</li>
+					<li class="tab-link tab-2" data-tab="tab-2" data_typ_value="">전형단계별 채용정보</li>
+					<li class="tab-link tab-3" data-tab="tab-3" data_typ_value="">첨부파일 전체보기</li>
+				</ul>
+				<div id="tab-1" class="tab-content current">
+					<h4>응시자격</h4>
+					<p>가. 공통<br/>- 일반 : 학력, 연령, 외국어 제한 없음<br/>- 병역 : 병역법 제76조에서 정한 병역의무 불이행 사실이 없는 자<br/>- 자격 : 건설업 기초 안전보건교육 이수자 또는 이수 가능자(계약시 증빙)<br/>- 기타 : 당사 인사규정 2.1.4(채용결격사유)에 해당하지 않는자(붙임1 참조)<br/><br/>나. 현장보조원<br/>- PC,노트북,프린터 유지보수 업무, ICT설비 점검 보조업무 수행이 가능한 자<br/>- EXCEL, HWP 등 문서 작성 및 정리, 컴퓨터 활용 능력이 가능한 자</p>
+					<h4>결격사유</h4>
+					<p>1) 피성년후견인 또는 피한정후견인<br/>2) 파산선고를 받고 복권되지 아니한 자<br/>3) 금고 이상의 실형을 선고 받고 그 집행이 종료되거나, 집행을 받지 아니하기로 확정된 후 5년이 지나지 아니한 자<br/>4) 금고 이상의 형을 선고 받고 그 집행유예 기간이 끝난 날로부터 2년이 지나지 아니한 자<br/>5) 금고 이상의 형의 선고유예를 받은 경우에 그 선고유예 기간 중에 있는 자<br/>6) 징계에 의하여 해임의 처분을 받은 때로부터 5년이 지나지 아니한 자<br/>7) 법원의 판결 또는 법률에 의하여 자격이 상실 또는 정지된 자<br/>8) 공무원 또는 공공기관의 운영에 관한 법률에서 정한 공공기관의 임직원으로 재직 중 직무와 관련하여 형법 제355조(횡령, 배임) 및 제356조(업무상의 횡령과 배임)에 규정된 죄를 범한 자로서 300만원 이상의 벌금형을 선고받고 그 형이 확정된 후 2년이 지나지 아니한 자<br/>9)「공직자윤리법」제17조 및「부패방지 및 국민권익위원회의 설치와 운영에 관한 법률」제82조에 따라 취업제한 적용을 받는 자<br/>10)「국가공무원법」제33조 6의3 또는 6의4에 해당하는 자<br/>11) 병역법 제76조에서 정한 병역의무 불이행자<br/>12) 신체검사 결과 불합격으로 판정된 자<br/>13) 색각 이상자 (통신/전기분야에 한함)<br/>14) 입사 제출서류에 허위사실이 발견된 자<br/>15) 입사 전·후 위계(僞計) 또는 위·변조 증빙사실이 발견된 자<br/>16) 수습 평가결과 직원으로서 부적격하다고 판정된 자<br/>17) 기타 직원으로서 부적격 하다고 판정된 자</p>
+					<h4>우대내용</h4>
+					<p>- 전산설비(PC,PRT,노트북 등)유지보수 및 ICT관련 업무 유경험자(100일 이상)<br/>- 운전면허 소지자</p>
+					<h4>전형절차/방법</h4>
+					<p>1차전형 : 서류전형(적부심사)<br/>2차전형 : 면접전형(1배수)</p>
+				</div>
+				<div id="tab-2" class="tab-content interview">
+					
+					
+					
+						
+							
+								
+								
+								<table>
+									<colgroup>
+										<col style="width: 10%" />
+										<col style="width: 30%" />
+										<col style="width: 30%" />
+										<col style="width: 30%" />
+									</colgroup>
+									<tbody>
+										<tr>
+											<th colspan="4" class="interviewName"><span></span>현장보조원</th>
+										</tr>
+										<tr>
+											<th>구분</th>
+											<th>선발인원</th>
+											<th>응시인원</th>
+											<th>결과 확정일</th>
+										</tr>
+							
+						
+						
+							
+							
+										<tr>
+											<td>1차</td>
+											<td>
+												
+													
+													
+													 -
+													
+												
+											</td>
+											<td>
+												
+													
+													
+													 -
+													
+												
+											</td>
+											<td>
+												
+													
+													
+													 -
+													
+												
+											</td>
+										</tr>
+								
+							
+						
+					
+						
+							
+						
+						
+							
+										<tr>
+											<td>최종</td>
+											<td>
+												
+													
+													
+													 -
+													
+												
+											</td>
+											<td>
+												
+													
+													
+													 -
+													
+												
+											</td>
+											<td>
+												
+													
+													
+													 -
+													
+												
+											</td>
+										</tr>
+										
+									</tbody>
+								</table>
+							
+							
+						
+					
+				</div>
+				<div id="tab-3" class="tab-content fileAll">
+					<table>
+						<colgroup>
+							<col style="width: 15%" />
+							<col style="width: *" />
+						</colgroup>
+						<tbody>
+							<tr>
+								<th>공고문</th>
+								<td>
+									<p>
+							
+								
+									
+										<a href="https://www.alio.go.kr/download/download.json?fileNo=3092467"
+											target="_blank">2. 채용공고문.hwp</a>
+									
+								
+									
+								
+									
+								
+							
+									</p>
+								</td>
+							</tr>
+							<tr>
+								<th>입사지원서</th>
+								<td>
+									<p>
+							
+								
+									
+								
+									
+										<a href="https://www.alio.go.kr/download/download.json?fileNo=3092468"
+											target="_blank">3. 입사지원서.hwp</a>
+									
+								
+									
+								
+							
+									</p>
+								</td>
+							</tr>
+							<tr>
+								<th>직무기술서</th>
+								<td>
+									<p>
+							
+								
+									
+								
+									
+								
+									
+										<a href="https://www.alio.go.kr/download/download.json?fileNo=3092469"
+											target="_blank">4. 직무기술서.hwp</a>
+									
+								
+							
+									</p>
+								</td>
+							</tr>
+							<tr>
+								<th>기타 첨부파일</th>
+								<td>
+							
+								
+									
+								
+									
+								
+									
+								
+							
+								</td>
+							</tr>
+							<tr>
+								<th>미첨부사유</th>
+								<td><p></p></td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</div>
+			<div class="right mt_25" style="margin:25px 0">
+				
+				<a class="btn type_03" href="javascript: void(0);" onclick="window.close();"><span class="text">닫기</span></a>
+			</div>
+
+		</div>
+	</div>
+	<div class="clear"></div>
+</div>
+
+<script type="text/javascript">
+	$('ul.tabsContent li').click(function(){		
+		var tab_id = $(this).attr('data-tab');
+	    	$('ul.tabsContent li').removeClass('current');
+	    	$('ul.tabsContent li').removeClass('on');
+	    	$('.tab-content').removeClass('current');
+	    	
+	    	$(this).addClass('current');
+	    	$(this).addClass('on');
+	    	$("#"+tab_id).addClass('current');
+	    	
+	});
+	
+	function dateFormatter(data){
+		var date = ""; 
+			
+		date = data.toLocaleDateString('ko-KR', {year:'numeric', month: '2-digit', day: '2-digit'});
+		date = date.slice(0, date.length-1).replace(/ /gi, ""); // '2024.01.01'형식
+		
+		return date;
+	}
+	
+	function fn_search() {
+		var f = document.searchForm;
+		
+		var now = new Date();
+		var year = now.getFullYear();
+		var month = now.getMonth();
+		var day = now.getDate();
+		var lastMonth = new Date(year, month-1, day);
+		
+		now = dateFormatter(now);
+		lastMonth = dateFormatter(lastMonth);
+		
+		f.s_date.value = lastMonth;
+		f.e_date.value = now;
+		f.submit();
+	}
+	
+	function addRecruit() {
+		$.ajax({
+			type : "POST",
+			url : "/insertRecruit.do",
+			data : $("#frm").serialize(),
+			dataType: 'json',
+			success: function(data) {
+				if(data.resultmessage == "LN"){
+					alert("로그인 해 주세요.");
+					location.href="/main.do";
+				}else{
+					alert(data.resultmessage);
+				}
+			},
+			error : function(msg) {
+				alert("관심채용정보등록을 실패했습니다.");
+			}
+		}); 
+	}
+</script>
+
+<form id="searchForm" name="searchForm" method="post" action="/recruit.do">
+	<!-- 채용정보 화면 기본 셋팅값 -->
+	<input type="hidden" name="pageNo" id="pageNo" value="1" />
+	<input type="hidden" name="sort" id="sort" value="DESC" />
+	<input type="hidden" name="order" id="order" value="REG_DATE" />
+	
+	<input type="hidden" name="org_name" id="org_name" value="C0306"/>
+	<input type="hidden" name="s_date" id="s_date" value="" />
+	<input type="hidden" name="e_date" id="e_date" value="" />
+</form>
+
+<form id="frm" name="frm" method="post">
+	<input type="hidden" name="_csrf" value=""/>
+	<input type="hidden" name="idxs" id="idxs" value="307820" />
+</form>
+
+
+
+	
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script type="text/javascript">
+
+$(document).ready(function () {
+	imgMove();	
+});
+
+	//moveType (0:left / 1:right) 
+	var moveType = 0; 
+	// 이동시간간격 3초 
+	var moveSpeed = 3000; 
+	// 움직이는 작업중 다시 명령 받지 않음 
+	var moveWork = false; 
+	// 일시정지 flag 
+	var movePause = false; 
+	function imgMove(){ 
+		
+	    if(moveWork==false){ 
+	       // 0d\일경우 left방향 
+	      if(moveType==0){ 
+	         // 맨처음 이미지의 폭 
+	         var aWidth = $(".f_banner > div > a:first").width(); 
+	         
+	          
+	         // 맨처음이미지를 왼쪽으로 이동시킨다. 
+	         $(".f_banner > div > a:first").animate({marginLeft:-aWidth},{duration:moveSpeed,step:function(){ 
+	         // 이동중 만약 일시정지 flag가 true라면 
+	         if(movePause==true){ 
+	            // 이동을 멈춘다 
+	            $(this).stop(true, false); 
+	         } 
+	         },complete:function(){ 
+	         // 이동을 마친후 첫번째 a태그를 지워버린다 
+	         $(this).remove(); 
+	     	 // 롤링마지막에 맨처음의 a태그 추가 
+	         $(".f_banner > div").append("<a href=\""+$(".f_banner > div > a:first").attr("href")+ "\" target=\"_blank\">" + $(".f_banner > div > a:first").html()+ "</a>");
+	         // 이미지 움직이는것을 다시 실행 
+	         imgMove(); 
+	      }}); 
+	      }else{ 
+	      // 마지막 a태그의 폭 
+	       var aWidth = $(".f_banner > div > a:last").width(); 
+	       // 맨처음 a태그의 margin-left를 다시 0으로 맞춰준다. 
+	      $(".f_banner > div > a:first").animate({marginLeft:0},{duration:moveSpeed,step:function(){ 
+	       // 이동중 만약 일시정지 flag가 true라면 
+	       if(movePause==true){ 
+	          // 이동을 멈춘다 
+	          $(this).stop(true, false); 
+	       } 
+	       },complete:function(){ 
+	       // 이동을 마친후 마지막 a태그를 지워버린다 
+	       $(".f_banner > div > a:last").remove();
+	    // a태그 앞에 마지막의 a태그를 생성한다 단 스타일은 마지막 a태그의 폭만큼 빼준다 
+	       $("<a href=\"" + $(".f_banner > div > a:last").attr("href")+ "\" style=\"margin-left:-" + aWidth + "px\">" + $(".f_banner > div > a:last").html()+ "</a>").insertBefore(".f_banner > div > a:first")
+	       // 이미지 움직이는것을 다시 실행 
+	       imgMove(); 
+	    }}); 
+	 } 
+	 } 
+	 } 
+	 function goMove(){ 
+	    // 일시정지가 풀려있을 경우를 대비하여 일시정지를 풀러준다 
+	    movePause=false; 
+	    // 0d\일경우 left방향 
+	    if(moveType==0){ 
+	       imgMove(); 
+	       }else{ 
+	       $(".f_banner > div > a:first").animate({marginLeft:0},{duration:moveSpeed,step:function(){ 
+	       // 이동중 만약 일시정지 flag가 true라면 
+	       	if(movePause==true){ 
+	          // 이동을 멈춘다 
+	          $(this).stop(true, false); 
+	      	} 
+	       },complete:function(){ 
+	      // 이동을 마친후 마지막 a태그를 지워버린다 
+	      $(".f_banner > div > a:last").remove(); 
+	      // 이미지 움직이는것을 다시 실행 
+	      imgMove(); 
+	   }});  
+	 } 
+	   
+	}
+	 
+	
+	 
+</script>
+
+	<div id="footer_wrap">
+	
+		<!-- <div class="nav_banner">
+			<button onClick="moveType=0;">왼쪽으로</button>  
+			<button onClick="moveType=1;">오른쪽으로</button>  
+			<button onClick="movePause=true;">일시정지</button>  
+			<button onClick="goMove();">움직이기</button>  
+		</div> -->
+	
+		<div class="f_banner">
+			<!-- <ul>
+				<li><a href="http://www.work.go.kr" target="_blank" title="새창"><img src="/images/common/btn_f_banner01.gif" alt="WORKNET" /></a></li>
+				<li><a href="http://www.gojobs.go.kr" target="_blank" title="새창"><img src="/images/common/btn_f_banner02.gif" alt="나라일터" /></a></li>
+				<li><a href="http://matchingbank.career.co.kr" target="_blank" title="새창"><img src="/images/common/btn_f_banner03.gif" alt="대체인력뱅크" /></a></li>
+				<li><a href="http://www.moel.go.kr" target="_blank" title="새창"><img src="/images/common/btn_f_banner04.gif" alt="고용노동부" /></a></li>
+				<li><a href="http://www.worktogether.or.kr" target="_blank" title="새창"><img src="/images/common/btn_f_banner05.gif" alt="WORK TOGETHER" /></a></li>
+			</ul> -->
+			<div onmouseover="movePause=true;" onmouseout="goMove();">			
+				<a href="https://www.work24.go.kr" target="_blank" title="새창"><img src="/images/common/btn_f_banner01.gif" alt="WORKNET" /></a>
+				<a href="https://www.hrdb.go.kr/OpenRecommend" target="_blank" title="새창"><img src="/images/common/banner_2018.jpg" alt="국민추천제" /></a>
+				<a href="https://www.gojobs.go.kr" target="_blank" title="새창"><img src="/images/common/btn_f_banner02.gif" alt="나라일터" /></a>
+				<a href="https://matchingbank.career.co.kr" target="_blank" title="새창"><img src="/images/common/btn_f_banner03.gif" alt="인재채움뱅크" /></a>
+				<a href="https://www.moel.go.kr" target="_blank" title="새창"><img src="/images/common/btn_f_banner04.gif" alt="고용노동부" /></a>
+				<a href="https://www.youthcenter.go.kr" target="_blank" title="새창"><img src="/images/common/btn_f_banner07.jpg" alt="청년워크넷 온라인청년센터" /></a>
+				<a href="https://www.alioplus.go.kr" target="_blank" title="새창"><img src="/images/common/btn_f_banner08.jpg" alt="알리오플러스" /></a>
+				<a href="https://www.alio.go.kr" target="_blank" title="새창"><img src="/images/common/btn_f_banner09.gif" alt="알리오포털" /></a>
+				<a href="https://opendata.alio.go.kr" target="_blank" title="새창"><img src="/images/common/btn_f_banner12.jpg" alt="청년일자리" /></a>
+				<!-- 접속 불가 사이트 -->
+				
+				
+				
+				
+			</div>
+			
+		</div>
+		<div id="footer">
+			<strong class="dis_hide">하단 이용메뉴</strong>
+			<ul id="bt_menu">
+				
+				<li><a href="/right.do">저작권정책</a></li>
+				<li><a href="/noemail.do">이메일무단수집거부</a></li>
+				<li class="end"><a href="/privacy.do">개인정보처리방침</a></li>
+			</ul>
+			<p class="logo"><img src="/images/common/img_f_logo.gif" alt="재정경제부" /></p>
+			<address>(우)30112 세종특별자치시 도움6로 42 정부세종청사 재정경제부 <br />
+			Copyright © 2011 Ministry of Finance and Economy. Republic of Korea. Some Right Reserved.</address>
+		</div>
+	</div>
+	
+</div>	
+	
+	<form method="post" name="pfileForm" id="pfileForm" target="_blank"> 
+		<input type="hidden" name="spath" id="spath"  value="" />
+		<input type="hidden" name="sfile" id="sfile"  value="" />
+		<input type="hidden" name="dfile" id="dfile"  value="" />
+	</form>	
+	
+	<iframe id="dialogs" name="dialogs" title="데이터제출용" style="display:none;"></iframe>
+	<iframe id="goExcel" name="goExcel" title="데이터제출용" style="display:none;"></iframe>
+	
+<script type="text/javascript">
+	function notice() {
+		alert("기존 회원정보 이관 작업 중 입니다.\n곧 서비스될 예정이오니 양해바랍니다.	");
+	}
+</script>		
+	
+	<div class="wrap-loading display-none" style="z-index: 1000000;">
+	<div>
+		<img src="/images/common/ajax_loader.gif" alt="로딩이미지" />
+	</div>
+</div>
+</body>
+</html>

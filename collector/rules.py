@@ -14,6 +14,7 @@ class Rules:
     exam_include: list[str]
     exam_exclude: list[str]
     job_exclude: list[str] = field(default_factory=list)
+    alio_keywords: list[str] = field(default_factory=list)
 
 
 def load_rules(path: Path) -> Rules:
@@ -24,6 +25,7 @@ def load_rules(path: Path) -> Rules:
         exam_include=list(data.get("exam_include", [])),
         exam_exclude=list(data.get("exam_exclude", [])),
         job_exclude=list(data.get("job_exclude", [])),
+        alio_keywords=list(data.get("alio_keywords", [])),
     )
 
 
@@ -33,10 +35,10 @@ def _spans(text: str, word: str) -> list[tuple[int, int]]:
     return [m.span() for m in re.finditer(pat, text)]
 
 
-def is_it(text: str, rules: Rules) -> bool:
+def is_it(text: str, rules: Rules, keywords: list[str] | None = None) -> bool:
     """키워드가 하나라도 있고, 그 위치가 제외 구문(예: 개발원, 보안요원) 안에 완전히 들어가지 않으면 IT."""
     excluded = [sp for phrase in rules.it_exclude for sp in _spans(text, phrase)]
-    for kw in rules.it_keywords:
+    for kw in rules.it_keywords if keywords is None else keywords:
         for start, end in _spans(text, kw):
             if not any(es <= start and end <= ee for es, ee in excluded):
                 return True

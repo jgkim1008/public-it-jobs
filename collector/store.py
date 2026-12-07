@@ -46,6 +46,7 @@ def merge(old: dict | None, results: dict[str, FetchResult | Exception], today: 
                 "error": str(res),
                 "last_success": prev.get("last_success"),
                 "cursor": prev.get("cursor"),
+                "rejected": prev.get("rejected"),
             }
             continue
         for j in res.jobs:
@@ -60,7 +61,10 @@ def merge(old: dict | None, results: dict[str, FetchResult | Exception], today: 
             "error": None,
             "last_success": now_iso,
             "cursor": res.cursor if res.cursor is not None else prev.get("cursor"),
+            "rejected": sorted(res.rejected) if res.rejected is not None else prev.get("rejected"),
         }
+        for rid in res.rejected or []:  # 상세 확인으로 IT가 아니라고 판정된 공고는 저장분에서도 뺀다
+            by_id.pop(rid, None)
 
     # 정리는 이번에 수집에 성공한 출처의 공고에만 적용한다.
     # 실패했거나 이번에 돌리지 않은 출처(예: Mac 전용 지방직)는 그대로 두고, 그 출처가 성공할 때 정리된다.

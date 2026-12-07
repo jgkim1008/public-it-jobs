@@ -36,6 +36,8 @@ def test_alio_paginates_until_short_page(monkeypatch, R):
     calls = []
 
     def fake(s, url, params=None):
+        if "recruitview" in url:
+            return read("alio_detail_307388.html")
         calls.append(params["pageNo"])
         return next(pages)
 
@@ -43,4 +45,4 @@ def test_alio_paginates_until_short_page(monkeypatch, R):
     res = alio.fetch(None, R, date(2026, 12, 7))
     assert calls == [1, 2, 3]
     assert res.raw_count == 20
-    assert len(res.jobs) == 10  # 같은 idx는 하나로 합침
+    assert len(res.jobs) + len(res.rejected) == 10  # 같은 idx는 하나로 합침
