@@ -1,12 +1,12 @@
 {
- "updated_at": "2026-12-07T10:11:32+09:00",
+ "updated_at": "2026-12-07T13:29:52+09:00",
  "sources": {
   "alio": {
    "ok": true,
    "raw_count": 41,
    "count": 14,
    "error": null,
-   "last_success": "2026-12-07T10:11:32+09:00",
+   "last_success": "2026-12-07T13:29:52+09:00",
    "cursor": null,
    "rejected": [
     "alio:307335",
@@ -40,11 +40,11 @@
   },
   "gojobs": {
    "ok": true,
-   "raw_count": 300,
-   "count": 2,
+   "raw_count": 40,
+   "count": 3,
    "error": null,
-   "last_success": "2026-12-07T10:11:32+09:00",
-   "cursor": "401407",
+   "last_success": "2026-12-07T13:29:52+09:00",
+   "cursor": "401435",
    "rejected": null
   },
   "gosi_national": {
@@ -52,7 +52,7 @@
    "raw_count": 10,
    "count": 4,
    "error": null,
-   "last_success": "2026-12-07T10:11:32+09:00",
+   "last_success": "2026-12-07T13:29:52+09:00",
    "cursor": null,
    "rejected": null
   },
@@ -78,7 +78,8 @@
    "career": null,
    "region": null,
    "employment": null,
-   "first_seen": "2026-12-07"
+   "first_seen": "2026-12-07",
+   "it_fields": null
   },
   {
    "id": "gosi_local:2026-26-3989",
@@ -93,7 +94,8 @@
    "career": null,
    "region": null,
    "employment": null,
-   "first_seen": "2026-12-07"
+   "first_seen": "2026-12-07",
+   "it_fields": null
   },
   {
    "id": "gosi_local:2026-17-3993",
@@ -108,7 +110,8 @@
    "career": null,
    "region": null,
    "employment": null,
-   "first_seen": "2026-12-07"
+   "first_seen": "2026-12-07",
+   "it_fields": null
   },
   {
    "id": "gosi_local:2026-17-3994",
@@ -123,7 +126,8 @@
    "career": null,
    "region": null,
    "employment": null,
-   "first_seen": "2026-12-07"
+   "first_seen": "2026-12-07",
+   "it_fields": null
   },
   {
    "id": "gosi_national:4984",
@@ -138,7 +142,8 @@
    "career": null,
    "region": null,
    "employment": null,
-   "first_seen": "2026-12-07"
+   "first_seen": "2026-12-07",
+   "it_fields": null
   },
   {
    "id": "gosi_national:4985",
@@ -153,7 +158,8 @@
    "career": null,
    "region": null,
    "employment": null,
-   "first_seen": "2026-12-07"
+   "first_seen": "2026-12-07",
+   "it_fields": null
   },
   {
    "id": "gosi_national:4986",
@@ -168,7 +174,8 @@
    "career": null,
    "region": null,
    "employment": null,
-   "first_seen": "2026-12-07"
+   "first_seen": "2026-12-07",
+   "it_fields": null
   },
   {
    "id": "gosi_local:2026-22-4075",
@@ -183,7 +190,8 @@
    "career": null,
    "region": null,
    "employment": null,
-   "first_seen": "2026-12-07"
+   "first_seen": "2026-12-07",
+   "it_fields": null
   },
   {
    "id": "alio:307322",
@@ -198,7 +206,8 @@
    "career": null,
    "region": "경북",
    "employment": "비정규직",
-   "first_seen": "2026-12-07"
+   "first_seen": "2026-12-07",
+   "it_fields": []
   },
   {
    "id": "alio:307331",
@@ -213,7 +222,10 @@
    "career": null,
    "region": "인천 외 6",
    "employment": "비정규직 외 1",
-   "first_seen": "2026-12-07"
+   "first_seen": "2026-12-07",
+   "it_fields": [
+    "전산직"
+   ]
   },
   {
    "id": "alio:307372",
@@ -228,7 +240,12 @@
    "career": null,
    "region": "대전 외 4",
    "employment": "비정규직",
-   "first_seen": "2026-12-07"
+   "first_seen": "2026-12-07",
+   "it_fields": [
+    "[방산02] 방위산업 정보시스템 운영 및 정보관리",
+    "[방산05] 국방AI선도연구협력[대전]",
+    "[평가02] 정부시스템 구축/관리(육아휴직대체)"
+   ]
   },
   {
    "id": "alio:307550",
@@ -243,7 +260,13 @@
    "career": null,
    "region": "서울 외 1",
    "employment": "비정규직 외 1",
-   "first_seen": "2026-12-07"
+   "first_seen": "2026-12-07",
+   "it_fields": [
+    "AI전문가 [정규직 4급]",
+    "개인정보보호 [정규직 4급]",
+    "정보보안 [정규직 4급]",
+    "해외 IT 사업관리·컨설팅 [전문계약직 4급]"
+   ]
   },
   {
    "id": "alio:307560",
@@ -258,7 +281,10 @@
    "career": null,
    "region": "서울 외 1",
    "employment": "무기계약직",
-   "first_seen": "2026-12-07"
+   "first_seen": "2026-12-07",
+   "it_fields": [
+    "[전산(휴직대체)]"
+   ]
   },
   {
    "id": "alio:307610",
@@ -273,7 +299,8 @@
    "career": null,
    "region": "강원",
    "employment": "청년인턴(체험형)",
-   "first_seen": "2026-12-07"
+   "first_seen": "2026-12-07",
+   "it_fields": []
   },
   {
    "id": "gojobs:401277",
@@ -288,7 +315,8 @@
    "career": "경력",
    "region": null,
    "employment": null,
-   "first_seen": "2026-12-07"
+   "first_seen": "2026-12-07",
+   "it_fields": null
   },
   {
    "id": "alio:307595",
@@ -303,7 +331,10 @@
    "career": null,
    "region": "서울",
    "employment": "정규직",
-   "first_seen": "2026-12-07"
+   "first_seen": "2026-12-07",
+   "it_fields": [
+    "기술직(상하수도 AI 전문가)"
+   ]
   },
   {
    "id": "alio:307684",
@@ -318,7 +349,11 @@
    "career": null,
    "region": "충남",
    "employment": "무기계약직 외 3",
-   "first_seen": "2026-12-07"
+   "first_seen": "2026-12-07",
+   "it_fields": [
+    "(2-2) 공무직(행정직) - 전산",
+    "(3-2) 전문연구원 라급 - AI서비스 구축 및 정보화"
+   ]
   },
   {
    "id": "alio:307675",
@@ -333,7 +368,10 @@
    "career": null,
    "region": "서울",
    "employment": "정규직",
-   "first_seen": "2026-12-07"
+   "first_seen": "2026-12-07",
+   "it_fields": [
+    "기술직 6급 전산행정(정보보호팀)"
+   ]
   },
   {
    "id": "gojobs:401379",
@@ -348,7 +386,8 @@
    "career": "경력",
    "region": null,
    "employment": null,
-   "first_seen": "2026-12-07"
+   "first_seen": "2026-12-07",
+   "it_fields": null
   },
   {
    "id": "alio:307552",
@@ -363,7 +402,10 @@
    "career": "경력",
    "region": "서울",
    "employment": "정규직",
-   "first_seen": "2026-12-07"
+   "first_seen": "2026-12-07",
+   "it_fields": [
+    "정규직_일반(전산)_5급(주임)"
+   ]
   },
   {
    "id": "alio:307733",
@@ -378,7 +420,11 @@
    "career": "신입/경력",
    "region": "대전 외 1",
    "employment": "청년인턴(채용형) 외 1",
-   "first_seen": "2026-12-07"
+   "first_seen": "2026-12-07",
+   "it_fields": [
+    "(신입)기술직(전산)",
+    "(신입)연구직(전산/학사 이상)"
+   ]
   },
   {
    "id": "alio:307809",
@@ -393,7 +439,26 @@
    "career": null,
    "region": "서울",
    "employment": "비정규직",
-   "first_seen": "2026-12-07"
+   "first_seen": "2026-12-07",
+   "it_fields": [
+    "기간제 기술직(전산담당)"
+   ]
+  },
+  {
+   "id": "gojobs:401414",
+   "source": "gojobs",
+   "kind": "job",
+   "org": "한국방송통신대학교",
+   "title": "한국방송통신대학교 공무원(방송무대서기보) 경력경쟁채용시험 공고",
+   "url": "https://www.gojobs.go.kr/apmView.do?empmnsn=401414",
+   "posted_at": "2026-12-07",
+   "deadline": "2026-12-17",
+   "job": "국가",
+   "career": "경력",
+   "region": null,
+   "employment": null,
+   "first_seen": "2026-12-07",
+   "it_fields": null
   },
   {
    "id": "alio:307729",
@@ -408,7 +473,10 @@
    "career": null,
    "region": "서울 외 1",
    "employment": "비정규직",
-   "first_seen": "2026-12-07"
+   "first_seen": "2026-12-07",
+   "it_fields": [
+    "② 기간제계약직 정보기술"
+   ]
   },
   {
    "id": "alio:307842",
@@ -423,7 +491,11 @@
    "career": null,
    "region": "서울 외 1",
    "employment": "무기계약직 외 2",
-   "first_seen": "2026-12-07"
+   "first_seen": "2026-12-07",
+   "it_fields": [
+    "(무기계약직) 정보기술",
+    "(기간제계약직) 정보보안"
+   ]
   }
  ]
 }
