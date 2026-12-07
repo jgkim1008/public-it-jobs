@@ -18,4 +18,4 @@
 - **IT 판별 키워드 수정:** `config/rules.yml` 수정 후 push
 - **지방직 Mac 수집 설치:** `scripts/install_local.sh` / 로그: `~/Library/Logs/public-it-jobs.log`
 - **로컬 실행:** `python3.12 -m venv .venv && .venv/bin/pip install -e '.[dev]' && .venv/bin/python -m collector.main`
-- **테스트:** `.venv/bin/pytest -q && node --test tests/`
+- **테스트:** `.venv/bin/pytest -q && node --test tests/*.test.mjs`
