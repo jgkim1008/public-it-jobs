@@ -26,6 +26,14 @@ def test_existing_job_keeps_first_seen():
     assert out["jobs"][0]["title"] == "new"
 
 
+def test_it_fields_kept_when_relisted_without_detail():
+    old = {"jobs": [job("alio:1", first_seen="2026-12-01", it_fields=["정보기술"]).to_dict()]}
+    out = merge(old, {"alio": FetchResult([job("alio:1")], 1)}, T, NOW)
+    assert out["jobs"][0]["it_fields"] == ["정보기술"]
+    out = merge(old, {"alio": FetchResult([job("alio:1", it_fields=["정보보안"])], 1)}, T, NOW)
+    assert out["jobs"][0]["it_fields"] == ["정보보안"]
+
+
 def test_unseen_old_job_kept():
     old = {"jobs": [job("gojobs:9", src="gojobs", first_seen="2026-12-01").to_dict()]}
     out = merge(old, {"gojobs": FetchResult([], 10)}, T, NOW)

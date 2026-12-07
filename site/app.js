@@ -93,6 +93,7 @@ function card(job, keywords, isExam) {
     ? [job.org, job.job, job.posted_at && `공고 ${job.posted_at}`]
     : [job.org, job.job, job.career, job.region, job.employment];
   main.append(el("p", "sub", parts.filter(Boolean).join(" · ")));
+  if (job.it_fields?.length) main.append(el("p", "fields", `IT 분야: ${job.it_fields.join(" · ")}`));
   li.append(main);
 
   if (!isExam) {

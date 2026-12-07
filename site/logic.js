@@ -27,7 +27,7 @@ export function parseKeywords(input) {
 }
 
 function haystack(job) {
-  return [job.title, job.org, job.job, job.region, job.career, job.employment].filter(Boolean).join(" ").toLowerCase();
+  return [job.title, job.org, job.job, job.region, job.career, job.employment, ...(job.it_fields || [])].filter(Boolean).join(" ").toLowerCase();
 }
 
 export function matchKeywords(job, keywords) {

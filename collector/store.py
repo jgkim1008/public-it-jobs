@@ -52,6 +52,8 @@ def merge(old: dict | None, results: dict[str, FetchResult | Exception], today: 
         for j in res.jobs:
             existing = by_id.get(j.id)
             j.first_seen = (existing.first_seen if existing else None) or today_s
+            if j.it_fields is None and existing:  # 상세에서 얻은 정보는 목록 재수집으로 지우지 않는다
+                j.it_fields = existing.it_fields
             by_id[j.id] = j
             listed.add(j.id)
         sources[name] = {

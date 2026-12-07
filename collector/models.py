@@ -22,6 +22,7 @@ class Job:
     region: str | None = None
     employment: str | None = None
     first_seen: str | None = None
+    it_fields: list[str] | None = None  # 잡알리오: 상세에서 찾은 IT 채용분야. None = 상세 확인 전
 
     def to_dict(self) -> dict:
         return asdict(self)

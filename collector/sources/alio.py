@@ -50,16 +50,23 @@ def parse_list(html: str) -> list[Job]:
     return jobs
 
 
-def parse_detail(html: str) -> str:
-    """상세 페이지에서 채용분야(전형별 표의 th.interviewName)와 근무분야를 한 문자열로."""
+def parse_detail(html: str) -> tuple[list[str], list[str]]:
+    """상세 페이지의 채용분야(전형별 표의 th.interviewName)와 근무분야(쉼표 구분) 목록."""
     soup = BeautifulSoup(html, "html.parser")
-    parts = [clean(th.get_text(" ")) for th in soup.select("th.interviewName")]
+    positions = [p for p in (clean(th.get_text(" ")) for th in soup.select("th.interviewName")) if p]
+    work: list[str] = []
     for th in soup.find_all("th"):
         if clean(th.get_text()) == "근무분야":
             td = th.find_next_sibling("td")
             if td:
-                parts.append(clean(td.get_text(" ")))
-    return " / ".join(p for p in parts if p)
+                work += [w for w in (clean(x) for x in td.get_text(" ").split(",")) if w]
+    return positions, work
+
+
+def it_fields(positions: list[str], work: list[str], rules: Rules) -> list[str]:
+    """IT에 해당하는 채용분야. 채용분야 이름에 없으면 근무분야(예: 전산직)에서 찾는다."""
+    pick = lambda items: [x for x in items if is_it(x, rules, rules.alio_keywords)]
+    return pick(positions) or pick(work)
 
 
 def fetch(session, rules: Rules, today: date, prev: SourcePrev | None = None) -> FetchResult:
@@ -79,14 +86,18 @@ def fetch(session, rules: Rules, today: date, prev: SourcePrev | None = None) ->
     kept, rejected = [], []
     for j in listed.values():
         if j.id in prev.known_ids:
-            kept.append(j)
+            kept.append(j)  # it_fields는 저장분에서 이어받는다(store.merge)
             continue
         if j.id in prev.rejected:
             rejected.append(j.id)
             continue
         try:
-            detail = parse_detail(get_html(session, j.url))
+            positions, work = parse_detail(get_html(session, j.url))
         except SourceError:
             continue  # 판정 보류: 다음 수집에서 다시 확인
-        (kept.append(j) if is_it(f"{j.title} / {detail}", rules, rules.alio_keywords) else rejected.append(j.id))
+        if is_it(" / ".join([j.title, *positions, *work]), rules, rules.alio_keywords):
+            j.it_fields = it_fields(positions, work, rules)
+            kept.append(j)
+        else:
+            rejected.append(j.id)
     return FetchResult(jobs=kept, raw_count=raw, rejected=rejected)

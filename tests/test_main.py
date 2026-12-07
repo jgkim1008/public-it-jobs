@@ -9,8 +9,8 @@ T = date(2026, 12, 8)
 RULES = Path(__file__).resolve().parent.parent / "config" / "rules.yml"
 
 
-def job(id):
-    return Job(id=id, source=id.split(":")[0], kind="job", org="o", title="t", url="u", posted_at="2026-12-01", deadline="2026-12-20")
+def job(id, **kw):
+    return Job(id=id, source=id.split(":")[0], kind="job", org="o", title="t", url="u", posted_at="2026-12-01", deadline="2026-12-20", **kw)
 
 
 def boom(*a):
@@ -80,12 +80,26 @@ def test_run_passes_known_and_rejected_ids(tmp_path):
 
     def src(session, rules, today, prev=None):
         got.append(prev)
-        return FetchResult([job("alio:1")], 3, rejected=["alio:2"])
+        return FetchResult([job("alio:1", it_fields=[])], 3, rejected=["alio:2"])
 
     p = tmp_path / "j.json"
     run(p, RULES, T, sources={"alio": src})
     run(p, RULES, T, sources={"alio": src})
     assert got[1].known_ids == {"alio:1"} and got[1].rejected == {"alio:2"}
+
+
+def test_job_without_it_fields_is_checked_again(tmp_path):
+    # IT 분야 표시 이전에 저장된 공고는 상세를 한 번 더 열어 분야를 채운다
+    p = tmp_path / "j.json"
+    p.write_text(json.dumps({"jobs": [job("alio:1").to_dict()], "sources": {"alio": {"ok": True, "rejected": []}}}))
+    got = []
+
+    def src(session, rules, today, prev=None):
+        got.append(prev)
+        return FetchResult([], 1, rejected=[])
+
+    run(p, RULES, T, sources={"alio": src})
+    assert got[0].known_ids == frozenset()
 
 
 def test_known_ids_ignored_until_detail_check_has_run(tmp_path):

@@ -30,9 +30,19 @@ def fake_site(calls, broken=()):
 
 
 def test_parse_detail_collects_positions_and_work_field():
-    text = alio.parse_detail(read("alio_detail_307842.html"))
-    assert "(무기계약직) 정보기술" in text and "전산직" in text
-    assert "전산직" in alio.parse_detail(read("alio_detail_307331.html"))
+    positions, work = alio.parse_detail(read("alio_detail_307842.html"))
+    assert "(무기계약직) 정보기술" in positions and len(positions) == 9
+    assert work == ["일반직", "행정직", "시설직", "전산직"]
+
+
+def test_it_fields_pick_it_positions(R):
+    assert alio.it_fields(*alio.parse_detail(read("alio_detail_307842.html")), R) == ["(무기계약직) 정보기술", "(기간제계약직) 정보보안"]
+    assert alio.it_fields(*alio.parse_detail(read("alio_detail_307675.html")), R) == ["기술직 6급 전산행정(정보보호팀)"]
+
+
+def test_it_fields_fall_back_to_work_field(R):
+    # 채용분야 이름(청년인턴, 기간제근로자)에 IT가 없으면 근무분야에서
+    assert alio.it_fields(*alio.parse_detail(read("alio_detail_307331.html")), R) == ["전산직"]
 
 
 def test_new_postings_checked_by_detail(monkeypatch, R):
@@ -40,6 +50,7 @@ def test_new_postings_checked_by_detail(monkeypatch, R):
     monkeypatch.setattr(alio, "get_html", fake_site(calls))
     res = alio.fetch(None, R, date(2026, 12, 7))
     assert [j.id for j in res.jobs] == ["alio:307842"]
+    assert res.jobs[0].it_fields == ["(무기계약직) 정보기술", "(기간제계약직) 정보보안"]
     assert "alio:307820" in res.rejected and "alio:307847" in res.rejected
     assert len(res.rejected) == 9 and len(calls) == 10
     assert res.raw_count == 10

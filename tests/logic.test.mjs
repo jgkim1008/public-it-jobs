@@ -131,3 +131,10 @@ test("linkFor: 다른 출처는 그대로, http(s)가 아니면 #", () => {
   assert.equal(linkFor({ source: "gojobs", url: "https://www.gojobs.go.kr/apmView.do?empmnsn=1" }, IPHONE), "https://www.gojobs.go.kr/apmView.do?empmnsn=1");
   assert.equal(linkFor({ source: "alio", url: "javascript:alert(1)" }, IPHONE), "#");
 });
+
+test("IT 분야도 강조·검색 대상", () => {
+  const j = { title: "2026년 채용", org: "o", it_fields: ["(기간제계약직) 정보보안"] };
+  assert.deepEqual(matchKeywords(j, ["정보보안"]), ["정보보안"]);
+  const { jobs } = splitJobs([{ ...j, id: "a", kind: "job", deadline: null }], { query: "정보보안" }, "2026-12-07");
+  assert.equal(jobs.length, 1);
+});
