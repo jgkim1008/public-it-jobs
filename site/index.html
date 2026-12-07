@@ -22,18 +22,18 @@
         <span>강조 조건 <small>쉼표로 구분 · 이 브라우저에 저장</small></span>
         <input id="highlight" type="text" placeholder="예: 서울, 신입, 정보처리기사" autocomplete="off">
       </label>
-      <label class="field">
-        <span>출처</span>
-        <select id="source">
-          <option value="all">전체</option>
-          <option value="alio">공기업·공공기관</option>
-          <option value="gojobs">공무원 채용</option>
-          <option value="exam">공채 시험</option>
-        </select>
-      </label>
-      <label class="field">
+      <div class="field wide">
+        <span>구분</span>
+        <div class="seg" id="category" role="group" aria-label="구분">
+          <button type="button" data-value="all" aria-pressed="true">전체</button>
+          <button type="button" data-value="corp" aria-pressed="false">공기업</button>
+          <button type="button" data-value="civil" aria-pressed="false">공무원</button>
+          <button type="button" data-value="private" aria-pressed="false">사기업</button>
+        </div>
+      </div>
+      <label class="field wide">
         <span>검색</span>
-        <input id="query" type="search" placeholder="기관·제목" autocomplete="off">
+        <input id="query" type="search" placeholder="기관·회사·제목" autocomplete="off">
       </label>
       <div class="field wide">
         <span>고용형태</span>
@@ -58,7 +58,7 @@
       <ol id="exams" class="list"></ol>
     </section>
 
-    <footer class="foot">매일 오후 2시 자동 수집 · 잡알리오 · 나라일터 · 국가공무원 채용시스템 · 지방자치단체 인터넷원서접수센터</footer>
+    <footer class="foot">매일 오후 2시 자동 수집 · 잡알리오 · 나라일터 · 국가공무원 채용시스템 · 지방자치단체 인터넷원서접수센터 · 점핏 · 회사 규모·연봉은 국민연금 가입 사업장 자료로 추정</footer>
   </main>
   <script type="module" src="app.js"></script>
 </body>

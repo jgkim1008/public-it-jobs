@@ -110,6 +110,7 @@ h2 { font-size: 17px; margin: 26px 0 10px; display: flex; gap: 8px; align-items:
 .badge.exam { color: var(--exam); }
 .badge.regular { color: var(--accent); }
 .badge.contract { color: var(--muted); }
+.badge.company { color: var(--good); }
 .badge.match { color: var(--warn-text); background: var(--surface); }
 .dday { flex: none; font-size: 13px; font-weight: 700; color: var(--accent); white-space: nowrap; }
 .dday.hot { color: var(--hot); }

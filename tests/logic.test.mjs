@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { runDate, isNew, dday, parseKeywords, matchKeywords, sortJobs, splitJobs, staleSources, employmentType, linkFor } from "../site/logic.js";
+import { runDate, isNew, dday, parseKeywords, matchKeywords, sortJobs, splitJobs, staleSources, employmentType, linkFor, companyBadges } from "../site/logic.js";
 
 test("runDate takes KST date part", () => assert.equal(runDate("2026-12-08T07:02:11+09:00"), "2026-12-08"));
 
@@ -73,12 +73,12 @@ test("splitJobs employment filter: all / regular / contract", () => {
     { id: "u", kind: "job", deadline: "2026-12-20", source: "gojobs", title: "직원 채용" },
     { id: "e", kind: "exam", posted_at: "2026-11-01", source: "gosi_local", title: "x" },
   ];
-  const run = employment => splitJobs(items, { showClosed: false, source: "all", query: "", employment }, "2026-12-08");
+  const run = employment => splitJobs(items, { showClosed: false, category: "all", query: "", employment }, "2026-12-08");
   assert.deepEqual(run("all").jobs.map(j => j.id), ["r", "u", "n"]);
   assert.deepEqual(run("regular").jobs.map(j => j.id), ["r"]);
   assert.deepEqual(run("contract").jobs.map(j => j.id), ["n"]);
   assert.deepEqual(run("regular").exams.map(j => j.id), ["e"]); // 시험 공고는 고용형태 필터 대상 아님
-  assert.deepEqual(splitJobs(items, { showClosed: false, source: "all", query: "" }, "2026-12-08").jobs.length, 3); // 기본값 전체
+  assert.deepEqual(splitJobs(items, { showClosed: false, category: "all", query: "" }, "2026-12-08").jobs.length, 3); // 기본값 전체
 });
 
 test("sortJobs: deadline ascending, null last", () => {
@@ -95,16 +95,16 @@ const all = [
 ];
 
 test("splitJobs hides closed by default and separates exams", () => {
-  const r = splitJobs(all, { showClosed: false, source: "all", query: "" }, "2026-12-08");
+  const r = splitJobs(all, { showClosed: false, category: "all", query: "" }, "2026-12-08");
   assert.deepEqual(r.jobs.map(j => j.id), ["b", "c"]);
   assert.deepEqual(r.exams.map(j => j.id), ["e", "d"]);
 });
 
-test("splitJobs showClosed, source and query filters", () => {
-  assert.deepEqual(splitJobs(all, { showClosed: true, source: "alio", query: "" }, "2026-12-08").jobs.map(j => j.id), ["a", "b"]);
-  const ex = splitJobs(all, { showClosed: false, source: "exam", query: "" }, "2026-12-08");
-  assert.deepEqual([ex.jobs.length, ex.exams.length], [0, 2]);
-  assert.deepEqual(splitJobs(all, { showClosed: false, source: "all", query: "전산" }, "2026-12-08").jobs.map(j => j.id), ["c"]);
+test("splitJobs showClosed, category and query filters", () => {
+  assert.deepEqual(splitJobs(all, { showClosed: true, category: "corp", query: "" }, "2026-12-08").jobs.map(j => j.id), ["a", "b"]);
+  const civil = splitJobs(all, { showClosed: false, category: "civil", query: "" }, "2026-12-08");
+  assert.deepEqual([civil.jobs.map(j => j.id), civil.exams.length], [["c"], 2]); // 공무원 = 나라일터 + 공채 시험
+  assert.deepEqual(splitJobs(all, { showClosed: false, category: "all", query: "전산" }, "2026-12-08").jobs.map(j => j.id), ["c"]);
 });
 
 test("staleSources flags sources not updated within hours", () => {
@@ -137,4 +137,30 @@ test("IT 분야도 강조·검색 대상", () => {
   assert.deepEqual(matchKeywords(j, ["정보보안"]), ["정보보안"]);
   const { jobs } = splitJobs([{ ...j, id: "a", kind: "job", deadline: null }], { query: "정보보안" }, "2026-12-07");
   assert.equal(jobs.length, 1);
+});
+
+test("구분: 사기업은 점핏만, 공기업·공무원에는 점핏 없음, 시험은 전체·공무원에서만", () => {
+  const items = [...all, { id: "p", kind: "job", deadline: null, source: "jumpit", title: "백엔드" }];
+  const ids = category => splitJobs(items, { showClosed: true, category, query: "" }, "2026-12-08");
+  assert.deepEqual(ids("private").jobs.map(j => j.id), ["p"]);
+  assert.equal(ids("private").exams.length, 0);
+  assert.ok(!ids("corp").jobs.some(j => j.id === "p") && !ids("civil").jobs.some(j => j.id === "p"));
+  assert.equal(ids("all").jobs.length, 4);
+  assert.equal(ids("corp").exams.length, 0);
+});
+
+test("회사 태그·근무제도 강조·검색 대상", () => {
+  const j = { title: "백엔드", org: "o", perks: ["4.5일제"], company_tags: ["대기업"] };
+  assert.deepEqual(matchKeywords(j, ["4.5일제", "대기업"]), ["4.5일제", "대기업"]);
+});
+
+test("companyBadges: 직원 수·추정 연봉·태그·근무제", () => {
+  assert.deepEqual(companyBadges({ employees: 1200, avg_salary: 6100, company_tags: ["대기업"], perks: ["4.5일제"] }),
+    ["직원 1,200명", "평균 6,100만(추정)", "대기업", "4.5일제"]);
+  assert.deepEqual(companyBadges({ source: "alio" }), []);
+});
+
+test("점핏은 고용형태 칸이 없어 제목에 계약직 단어가 없으면 정규직으로 본다", () => {
+  assert.equal(employmentType({ source: "jumpit", title: "백엔드 개발자" }), "regular");
+  assert.equal(employmentType({ source: "jumpit", title: "백엔드 개발자(계약직)" }), "nonregular");
 });

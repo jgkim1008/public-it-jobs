@@ -1,9 +1,10 @@
-import { isNew, dday, parseKeywords, matchKeywords, splitJobs, staleSources, employmentType, linkFor } from "./logic.js";
+import { isNew, dday, parseKeywords, matchKeywords, splitJobs, staleSources, employmentType, linkFor, companyBadges } from "./logic.js";
 
-const SOURCE_NAMES = { alio: "잡알리오", gojobs: "나라일터", gosi_national: "국가직 시험", gosi_local: "지방직 시험" };
+const SOURCE_NAMES = { alio: "잡알리오", gojobs: "나라일터", gosi_national: "국가직 시험", gosi_local: "지방직 시험", jumpit: "점핏" };
 const STORE_KEY = "highlight";
 const EMPLOYMENT_KEY = "employment";
-const EMPLOYMENT_VALUES = ["all", "regular", "contract"];
+const CATEGORY_KEY = "category";
+const SEG_VALUES = { employment: ["all", "regular", "contract"], category: ["all", "corp", "civil", "private"] };
 // 변화가 없으면 46시간마다만 커밋되므로(collector/changed.py) 경고 기준은 그보다 넉넉하게.
 const STALE_HOURS = 72;
 const $ = id => document.getElementById(id);
@@ -80,6 +81,7 @@ function card(job, keywords, isExam) {
   if (isExam) badges.append(el("span", "badge exam", "시험"));
   else if (employmentType(job) === "regular") badges.append(el("span", "badge regular", "정규직"));
   else if (employmentType(job) === "nonregular") badges.append(el("span", "badge contract", "계약직"));
+  for (const b of companyBadges(job)) badges.append(el("span", "badge company", b));
   for (const h of hits) badges.append(el("span", "badge match", h));
   if (badges.childElementCount) main.append(badges);
 
@@ -105,11 +107,10 @@ function card(job, keywords, isExam) {
 
 function renderList() {
   const keywords = parseKeywords($("highlight").value);
-  const opts = { showClosed: $("showClosed").checked, source: $("source").value, query: $("query").value, employment: selectedEmployment() };
+  const opts = { showClosed: $("showClosed").checked, category: selected("category"), query: $("query").value, employment: selected("employment") };
   const { jobs, exams } = splitJobs(state.data.jobs, opts, state.today);
 
-  $("jobsSection").hidden = opts.source === "exam";
-  $("examsSection").hidden = !(opts.source === "all" || opts.source === "exam");
+  $("examsSection").hidden = !(opts.category === "all" || opts.category === "civil");
 
   for (const [listId, countId, items, isExam] of [["jobs", "jobsCount", jobs, false], ["exams", "examsCount", exams, true]]) {
     const ol = $(listId);
@@ -120,19 +121,20 @@ function renderList() {
   }
 }
 
-function selectedEmployment() {
-  const on = $("employment").querySelector('button[aria-pressed="true"]');
+function selected(id) {
+  const on = $(id).querySelector('button[aria-pressed="true"]');
   return on ? on.dataset.value : "all";
 }
 
-function setEmployment(value) {
-  const v = EMPLOYMENT_VALUES.includes(value) ? value : "all";
-  for (const b of $("employment").querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.value === v));
+function setSeg(id, value) {
+  const v = SEG_VALUES[id].includes(value) ? value : "all";
+  for (const b of $(id).querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.value === v));
 }
 
 async function main() {
   $("highlight").value = load(STORE_KEY);
-  setEmployment(load(EMPLOYMENT_KEY));
+  setSeg("employment", load(EMPLOYMENT_KEY));
+  setSeg("category", load(CATEGORY_KEY));
   try {
     const res = await fetch("jobs.json", { cache: "no-store" });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -145,14 +147,16 @@ async function main() {
   renderHeader();
   renderList();
   $("highlight").addEventListener("input", () => { save(STORE_KEY, $("highlight").value); renderList(); });
-  $("employment").addEventListener("click", e => {
-    const b = e.target.closest("button[data-value]");
-    if (!b) return;
-    setEmployment(b.dataset.value);
-    save(EMPLOYMENT_KEY, b.dataset.value);
-    renderList();
-  });
-  for (const id of ["source", "query", "showClosed"]) $(id).addEventListener("input", renderList);
+  for (const [id, key] of [["employment", EMPLOYMENT_KEY], ["category", CATEGORY_KEY]]) {
+    $(id).addEventListener("click", e => {
+      const b = e.target.closest("button[data-value]");
+      if (!b) return;
+      setSeg(id, b.dataset.value);
+      save(key, b.dataset.value);
+      renderList();
+    });
+  }
+  for (const id of ["query", "showClosed"]) $(id).addEventListener("input", renderList);
 }
 
 main();

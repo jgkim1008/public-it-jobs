@@ -27,7 +27,8 @@ export function parseKeywords(input) {
 }
 
 function haystack(job) {
-  return [job.title, job.org, job.job, job.region, job.career, job.employment, ...(job.it_fields || [])].filter(Boolean).join(" ").toLowerCase();
+  return [job.title, job.org, job.job, job.region, job.career, job.employment,
+    ...(job.it_fields || []), ...(job.company_tags || []), ...(job.perks || [])].filter(Boolean).join(" ").toLowerCase();
 }
 
 export function matchKeywords(job, keywords) {
@@ -45,7 +46,7 @@ export function employmentType(job) {
   if (/(^|[^비])정규직/.test(t)) return "regular"; // 제목에 정규직이 명시되면 우선(고용형태 칸이 "비정규직 외 1"처럼 섞인 경우)
   if (job.employment) return /(^|[^비])정규직/.test(job.employment) ? "regular" : "nonregular";
   if (NONREGULAR_WORDS.test(t)) return "nonregular";
-  if (REGULAR_WORDS.test(t)) return "regular";
+  if (REGULAR_WORDS.test(t) || job.source === "jumpit") return "regular"; // 점핏은 정규직 위주이고 고용형태 칸이 없다
   return null;
 }
 
@@ -62,17 +63,20 @@ export function sortJobs(jobs) {
 
 const EMPLOYMENT_FILTER = { regular: "regular", contract: "nonregular" };
 
+// 구분: 공기업(잡알리오) / 공무원(나라일터 + 공채 시험) / 사기업(점핏, 이후 사람인)
+const CATEGORY_SOURCES = { corp: ["alio"], civil: ["gojobs"], private: ["jumpit", "saramin"] };
+
+// category: "all" | "corp" | "civil" | "private"
 // employment: "all" | "regular"(정규직) | "contract"(계약직 = 기간제·임기제·무기계약·인턴 등 정규직이 아닌 것)
-export function splitJobs(all, { showClosed, source, query, employment = "all" }, today) {
+export function splitJobs(all, { showClosed, category = "all", query, employment = "all" }, today) {
   const q = (query || "").trim().toLowerCase();
   const hit = j => !q || haystack(j).includes(q);
+  const inCategory = j => !CATEGORY_SOURCES[category] || CATEGORY_SOURCES[category].includes(j.source);
   let jobs = [], exams = [];
-  if (source !== "exam") {
-    jobs = all.filter(j => j.kind === "job" && (source === "all" || j.source === source) && hit(j)
-      && (showClosed || !j.deadline || j.deadline >= today)
-      && (!EMPLOYMENT_FILTER[employment] || employmentType(j) === EMPLOYMENT_FILTER[employment]));
-  }
-  if (source === "all" || source === "exam") {
+  jobs = all.filter(j => j.kind === "job" && inCategory(j) && hit(j)
+    && (showClosed || !j.deadline || j.deadline >= today)
+    && (!EMPLOYMENT_FILTER[employment] || employmentType(j) === EMPLOYMENT_FILTER[employment]));
+  if (category === "all" || category === "civil") {
     exams = all.filter(j => j.kind === "exam" && hit(j))
       .sort((a, b) => (b.posted_at || "").localeCompare(a.posted_at || ""));
   }
@@ -98,4 +102,12 @@ export function linkFor(job, userAgent) {
     if (m) return `https://job.alio.go.kr/mobile2021/recruit/recruitView.do?idx=${m[1]}`;
   }
   return url;
+}
+
+// 민간 공고가 "좋은 회사"로 들어온 근거
+export function companyBadges(job) {
+  const out = [];
+  if (job.employees) out.push(`직원 ${job.employees.toLocaleString("en-US")}명`);
+  if (job.avg_salary) out.push(`평균 ${job.avg_salary.toLocaleString("en-US")}만(추정)`);
+  return [...out, ...(job.company_tags || []), ...(job.perks || [])];
 }
