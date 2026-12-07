@@ -601,3 +601,22 @@ Expected: 오늘 KST 시각, 4개 출처 `True`, 페이지 200
 
 - 스펙 대비: 4개 출처(6.2, Task 3–5), 판별 키워드·제외(6.3, Task 2), 데이터 필드·합치기·보존(6.4, Task 6), 화면·경고·강조·필터(6.5, Task 7), 일정·실패 메일·배포(6.6, Task 8), 해외 IP 위험 확인(7-1, Task 1), 0건 경고(7-2, 출처 공통 규칙 + 화면 배너). 7-3(지방직 대기열 변경 시 Playwright로 교체)은 실제로 깨질 때 할 일이라 이번 범위에서 뺐다. 7-4(API 키)는 목록 페이지 방식을 택해 필요 없다.
 - 스펙과 달라진 점(구현 측 결정): `employment`·`kind` 필드 추가, 출처 상태에 `raw_count` 추가, 잡알리오는 키워드 필터 없이 NCS 정보통신 전체, 마감일 없는 항목은 60일 보존, NEW는 수집일 기준.
+
+---
+
+## 추가 (Task 1 결과 반영, 2026-12-07)
+
+probe 결과(run 47719685087): 잡알리오·나라일터·국가직은 Actions에서 정상이고, `local.gosi.go.kr`은 443/80 모두 연결 시간 초과(해외 IP 차단)였다. 사용자 결정: **지방직만 Mac에서 수집**한다.
+
+- **Task 6 추가 사항**
+  - `main.run(..., only: list[str]|None=None, skip: list[str]|None=None)`, CLI는 `--only NAME`, `--skip NAME`(여러 번 지정 가능)
+  - 이번 실행에서 돌리지 않은 출처는 이전 `jobs`와 이전 `sources[name]` 상태를 **그대로 유지**한다.
+  - `sources[name]`에 `last_success`(마지막 성공 시각 ISO)를 추가한다. 성공하면 `now_iso`, 실패하면 이전 값을 유지한다.
+  - 종료 코드 1은 "이번에 돌린 출처가 모두 실패"일 때만이다.
+  - 테스트: `test_skipped_source_keeps_old_status`, `test_last_success_kept_on_failure`
+- **Task 7 추가 사항**: 출처별 `last_success`가 36시간보다 오래됐으면 그 출처에 "N일째 갱신 안 됨" 경고를 띄운다(`staleSources(sources, nowIso, hours=36)`, 테스트 포함). 전체 `updated_at` 경고는 이것으로 대체한다.
+- **Task 8 변경**: Actions는 `python -m collector.main --skip gosi_local`로 돌린다. 트리거에 `push`(paths `data/jobs.json`, `site/**`)를 추가한다. push 이벤트에서는 수집·커밋 단계를 건너뛰고 테스트와 배포만 한다. GITHUB_TOKEN으로 한 bot push는 워크플로를 다시 트리거하지 않으므로 반복 실행이 생기지 않는다. Mac이 push하면 배포가 트리거된다.
+- **Task 9 (신규): Mac 지방직 수집**
+  - `scripts/collect_local.sh`: 저장소로 cd → `git pull --rebase -q` → `.venv/bin/python -m collector.main --only gosi_local` → `data/jobs.json`이 바뀌었으면 커밋·push. push가 실패하면 `git fetch && git reset --hard origin/main` 후 수집부터 한 번 더 한다. 로그는 `~/Library/Logs/public-it-jobs.log`
+  - `scripts/com.jgkim1008.public-it-jobs.local.plist`: LaunchAgent, `StartCalendarInterval` 매일 07:30(Mac이 잠자기 중이었으면 깨어날 때 실행됨). `scripts/install_local.sh`가 `~/Library/LaunchAgents`로 복사하고 `launchctl bootstrap gui/$UID`로 등록한다.
+  - 검증: `launchctl kickstart -k gui/$UID/com.jgkim1008.public-it-jobs.local` 실행 → 로그에 성공 기록 → GitHub에 커밋 → Pages의 `jobs.json`에서 `gosi_local.ok == true`
