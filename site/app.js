@@ -1,15 +1,17 @@
-import { isNew, dday, parseKeywords, matchKeywords, splitJobs, staleSources, employmentType, linkFor, companyBadges } from "./logic.js";
+import { isNew, dday, parseKeywords, matchKeywords, splitJobs, staleSources, employmentType, linkFor, companyBadges, SOURCE_CATEGORY, EXAM_SOURCES } from "./logic.js";
 
 const SOURCE_NAMES = { alio: "잡알리오", gojobs: "나라일터", gosi_national: "국가직 시험", gosi_local: "지방직 시험", jumpit: "점핏" };
 const STORE_KEY = "highlight";
 const EMPLOYMENT_KEY = "employment";
 const CATEGORY_KEY = "category";
-const SEG_VALUES = { employment: ["all", "regular", "contract"], category: ["all", "corp", "civil", "private"] };
+const SORT_KEY = "sort";
+const SOURCE_KEY = "source";
+const SEG_VALUES = { employment: ["all", "regular", "contract"], category: ["all", "corp", "civil", "private"], sort: ["default", "deadline"] };
 // 변화가 없으면 46시간마다만 커밋되므로(collector/changed.py) 경고 기준은 그보다 넉넉하게.
 const STALE_HOURS = 72;
 const $ = id => document.getElementById(id);
 
-const state = { data: null, today: kstToday() };
+const state = { data: null, today: kstToday(), source: null };
 
 function kstToday() {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date());
@@ -57,10 +59,32 @@ function renderHeader() {
     const s = sources[name];
     if (!s) continue;
     const bad = !s.ok || stale.has(name);
-    const li = el("li", `chip ${bad ? "bad" : "good"}`);
-    li.append(el("span", "chip-name", SOURCE_NAMES[name]), el("span", "chip-val", s.ok ? `${s.count}건` : "실패"));
+    const b = el("button", `chip ${bad ? "bad" : "good"}`);
+    b.type = "button";
+    b.dataset.source = name;
+    b.append(el("span", "chip-name", SOURCE_NAMES[name]), el("span", "chip-val", s.ok ? `${s.count}건` : "실패"));
+    const li = el("li");
+    li.append(b);
     ul.append(li);
   }
+  markSource();
+}
+
+function markSource() {
+  for (const b of $("sources").querySelectorAll("button[data-source]")) {
+    b.setAttribute("aria-pressed", String(b.dataset.source === state.source));
+  }
+}
+
+// 출처 버튼: 누르면 그 출처만, 다시 누르면 해제. 구분도 그 출처 쪽으로 맞춘다.
+function setSource(name) {
+  state.source = name && SOURCE_NAMES[name] ? name : null;
+  save(SOURCE_KEY, state.source || "");
+  if (state.source) {
+    setSeg("category", SOURCE_CATEGORY[state.source]);
+    save(CATEGORY_KEY, SOURCE_CATEGORY[state.source]);
+  }
+  markSource();
 }
 
 function ddayLabel(job) {
@@ -107,10 +131,15 @@ function card(job, keywords, isExam) {
 
 function renderList() {
   const keywords = parseKeywords($("highlight").value);
-  const opts = { showClosed: $("showClosed").checked, category: selected("category"), query: $("query").value, employment: selected("employment") };
+  const opts = {
+    showClosed: $("showClosed").checked, category: selected("category"), query: $("query").value,
+    employment: selected("employment"), source: state.source, sort: selected("sort"),
+  };
   const { jobs, exams } = splitJobs(state.data.jobs, opts, state.today);
 
-  $("examsSection").hidden = !(opts.category === "all" || opts.category === "civil");
+  const examSource = EXAM_SOURCES.includes(opts.source);
+  $("jobsSection").hidden = examSource;
+  $("examsSection").hidden = !(opts.category === "all" || opts.category === "civil") || (opts.source && !examSource);
 
   for (const [listId, countId, items, isExam] of [["jobs", "jobsCount", jobs, false], ["exams", "examsCount", exams, true]]) {
     const ol = $(listId);
@@ -123,11 +152,11 @@ function renderList() {
 
 function selected(id) {
   const on = $(id).querySelector('button[aria-pressed="true"]');
-  return on ? on.dataset.value : "all";
+  return on ? on.dataset.value : SEG_VALUES[id][0];
 }
 
 function setSeg(id, value) {
-  const v = SEG_VALUES[id].includes(value) ? value : "all";
+  const v = SEG_VALUES[id].includes(value) ? value : SEG_VALUES[id][0];
   for (const b of $(id).querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.value === v));
 }
 
@@ -135,6 +164,7 @@ async function main() {
   $("highlight").value = load(STORE_KEY);
   setSeg("employment", load(EMPLOYMENT_KEY));
   setSeg("category", load(CATEGORY_KEY));
+  setSeg("sort", load(SORT_KEY));
   try {
     const res = await fetch("jobs.json", { cache: "no-store" });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -144,15 +174,25 @@ async function main() {
     $("alerts").replaceChildren(el("p", "alert", `데이터를 불러오지 못했어요: ${e.message}`));
     return;
   }
+  const savedSource = load(SOURCE_KEY);
+  state.source = savedSource && state.data.sources?.[savedSource] && SEG_VALUES.category.includes(SOURCE_CATEGORY[savedSource]) ? savedSource : null;
+  if (state.source) setSeg("category", SOURCE_CATEGORY[state.source]);
   renderHeader();
   renderList();
+  $("sources").addEventListener("click", e => {
+    const b = e.target.closest("button[data-source]");
+    if (!b) return;
+    setSource(b.dataset.source === state.source ? null : b.dataset.source);
+    renderList();
+  });
   $("highlight").addEventListener("input", () => { save(STORE_KEY, $("highlight").value); renderList(); });
-  for (const [id, key] of [["employment", EMPLOYMENT_KEY], ["category", CATEGORY_KEY]]) {
+  for (const [id, key] of [["employment", EMPLOYMENT_KEY], ["category", CATEGORY_KEY], ["sort", SORT_KEY]]) {
     $(id).addEventListener("click", e => {
       const b = e.target.closest("button[data-value]");
       if (!b) return;
       setSeg(id, b.dataset.value);
       save(key, b.dataset.value);
+      if (id === "category") setSource(null); // 구분을 바꾸면 출처 하나 보기는 풀린다
       renderList();
     });
   }

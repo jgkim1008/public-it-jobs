@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { runDate, isNew, dday, parseKeywords, matchKeywords, sortJobs, splitJobs, staleSources, employmentType, linkFor, companyBadges } from "../site/logic.js";
+import { runDate, isNew, dday, parseKeywords, matchKeywords, sortJobs, splitJobs, staleSources, employmentType, linkFor, companyBadges, SOURCE_CATEGORY, EXAM_SOURCES } from "../site/logic.js";
 
 test("runDate takes KST date part", () => assert.equal(runDate("2026-12-08T07:02:11+09:00"), "2026-12-08"));
 
@@ -163,4 +163,29 @@ test("companyBadges: 직원 수·추정 연봉·태그·근무제", () => {
 test("점핏은 고용형태 칸이 없어 제목에 계약직 단어가 없으면 정규직으로 본다", () => {
   assert.equal(employmentType({ source: "jumpit", title: "백엔드 개발자" }), "regular");
   assert.equal(employmentType({ source: "jumpit", title: "백엔드 개발자(계약직)" }), "nonregular");
+});
+
+test("정렬: 마감 임박순은 고용형태와 무관하게 마감일만, 상시는 맨 뒤", () => {
+  const items = [
+    { id: "r", kind: "job", employment: "정규직", deadline: "2026-12-20", source: "alio", title: "x" },
+    { id: "n", kind: "job", employment: "비정규직", deadline: "2026-12-09", source: "alio", title: "x" },
+    { id: "s", kind: "job", deadline: null, source: "jumpit", title: "x" },
+    { id: "u", kind: "job", deadline: "2026-12-15", source: "gojobs", title: "직원 채용" },
+  ];
+  const run = sort => splitJobs(items, { showClosed: false, query: "", sort }, "2026-12-08").jobs.map(j => j.id);
+  assert.deepEqual(run("deadline"), ["n", "u", "r", "s"]);
+  assert.deepEqual(run("default"), ["r", "s", "u", "n"]); // 기본은 정규직 우선
+  assert.deepEqual(run(undefined), run("default"));
+});
+
+test("출처 필터: 고른 출처의 공고·시험만", () => {
+  const items = [...all, { id: "p", kind: "job", deadline: null, source: "jumpit", title: "백엔드" }];
+  const run = source => splitJobs(items, { showClosed: true, category: SOURCE_CATEGORY[source], query: "", source }, "2026-12-08");
+  assert.deepEqual(run("alio").jobs.map(j => j.id), ["a", "b"]);
+  assert.deepEqual(run("alio").exams, []);
+  assert.deepEqual(run("gojobs").jobs.map(j => j.id), ["c"]);
+  assert.deepEqual(run("gojobs").exams, []);
+  assert.deepEqual([run("gosi_local").jobs, run("gosi_local").exams.map(j => j.id)], [[], ["e"]]);
+  assert.deepEqual(run("jumpit").jobs.map(j => j.id), ["p"]);
+  assert.ok(EXAM_SOURCES.includes("gosi_national") && !EXAM_SOURCES.includes("gojobs"));
 });

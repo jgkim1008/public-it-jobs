@@ -61,11 +61,19 @@ body {
 .alert.warn { background: var(--warn-bg); color: var(--warn-text); }
 
 .sources { list-style: none; padding: 0; margin: 14px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
-.chip { display: inline-flex; gap: 6px; align-items: center; padding: 4px 10px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); font-size: 13px; }
+.sources li { display: contents; }
+.chip {
+  display: inline-flex; gap: 6px; align-items: center; padding: 6px 12px; border: 1px solid var(--border); border-radius: 999px;
+  background: var(--surface); color: var(--text); font: inherit; font-size: 13px; cursor: pointer;
+}
+.chip:hover { border-color: var(--accent); }
+.chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .chip-val { font-weight: 700; }
 .chip.good .chip-val { color: var(--good); }
 .chip.bad { border-color: var(--hot); }
 .chip.bad .chip-val { color: var(--hot); }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.chip[aria-pressed="true"] .chip-val { color: var(--surface); }
 
 .controls {
   margin: 18px 0 8px; padding: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px;

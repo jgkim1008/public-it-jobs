@@ -15,7 +15,7 @@
     </header>
 
     <div id="alerts" class="alerts" role="status"></div>
-    <ul id="sources" class="sources" aria-label="출처별 수집 상태"></ul>
+    <ul id="sources" class="sources" aria-label="출처 (누르면 그 출처만 보기)"></ul>
 
     <section class="controls" aria-label="필터">
       <label class="field wide">
@@ -41,6 +41,13 @@
           <button type="button" data-value="all" aria-pressed="true">전체</button>
           <button type="button" data-value="regular" aria-pressed="false">정규직</button>
           <button type="button" data-value="contract" aria-pressed="false">계약직</button>
+        </div>
+      </div>
+      <div class="field wide">
+        <span>정렬</span>
+        <div class="seg" id="sort" role="group" aria-label="정렬">
+          <button type="button" data-value="default" aria-pressed="true">정규직 우선</button>
+          <button type="button" data-value="deadline" aria-pressed="false">마감 임박순</button>
         </div>
       </div>
       <div class="checks">

@@ -52,10 +52,13 @@ export function employmentType(job) {
 
 const EMPLOYMENT_RANK = { regular: 0, null: 1, nonregular: 2 };
 
-export function sortJobs(jobs) {
+// sort: "default"(정규직 우선, 그 안에서 마감 임박순) | "deadline"(고용형태 무관 마감 임박순). 상시는 맨 뒤.
+export function sortJobs(jobs, sort = "default") {
   return [...jobs].sort((a, b) => {
-    const ra = EMPLOYMENT_RANK[employmentType(a)], rb = EMPLOYMENT_RANK[employmentType(b)];
-    if (ra !== rb) return ra - rb;
+    if (sort !== "deadline") {
+      const ra = EMPLOYMENT_RANK[employmentType(a)], rb = EMPLOYMENT_RANK[employmentType(b)];
+      if (ra !== rb) return ra - rb;
+    }
     if (!a.deadline !== !b.deadline) return a.deadline ? -1 : 1;
     return (a.deadline || "").localeCompare(b.deadline || "") || (a.id || "").localeCompare(b.id || "");
   });
@@ -65,12 +68,16 @@ const EMPLOYMENT_FILTER = { regular: "regular", contract: "nonregular" };
 
 // 구분: 공기업(잡알리오) / 공무원(나라일터 + 공채 시험) / 사기업(점핏, 이후 사람인)
 const CATEGORY_SOURCES = { corp: ["alio"], civil: ["gojobs"], private: ["jumpit", "saramin"] };
+// 출처 버튼을 누르면 구분도 그 출처가 속한 쪽으로 맞춘다.
+export const SOURCE_CATEGORY = { alio: "corp", gojobs: "civil", gosi_national: "civil", gosi_local: "civil", jumpit: "private", saramin: "private" };
+export const EXAM_SOURCES = ["gosi_national", "gosi_local"];
 
 // category: "all" | "corp" | "civil" | "private"
 // employment: "all" | "regular"(정규직) | "contract"(계약직 = 기간제·임기제·무기계약·인턴 등 정규직이 아닌 것)
-export function splitJobs(all, { showClosed, category = "all", query, employment = "all" }, today) {
+// source: 출처 하나만 볼 때 그 이름(없으면 전부). sort: sortJobs 참고.
+export function splitJobs(all, { showClosed, category = "all", query, employment = "all", source = null, sort = "default" }, today) {
   const q = (query || "").trim().toLowerCase();
-  const hit = j => !q || haystack(j).includes(q);
+  const hit = j => (!q || haystack(j).includes(q)) && (!source || j.source === source);
   const inCategory = j => !CATEGORY_SOURCES[category] || CATEGORY_SOURCES[category].includes(j.source);
   let jobs = [], exams = [];
   jobs = all.filter(j => j.kind === "job" && inCategory(j) && hit(j)
@@ -80,7 +87,7 @@ export function splitJobs(all, { showClosed, category = "all", query, employment
     exams = all.filter(j => j.kind === "exam" && hit(j))
       .sort((a, b) => (b.posted_at || "").localeCompare(a.posted_at || ""));
   }
-  return { jobs: sortJobs(jobs), exams };
+  return { jobs: sortJobs(jobs, sort), exams };
 }
 
 export function staleSources(sources, nowIso, hours = 36) {
