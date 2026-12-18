@@ -50,6 +50,13 @@ export function employmentType(job) {
   return null;
 }
 
+// 전입·전출·인사교류: 이미 같은 직급으로 재직 중인 공무원만 지원할 수 있다(일반인 지원 불가).
+const INTERNAL_ONLY_WORDS = /전입|전출|인사교류/;
+
+export function isInternalOnly(job) {
+  return INTERNAL_ONLY_WORDS.test(job.title || "");
+}
+
 const EMPLOYMENT_RANK = { regular: 0, null: 1, nonregular: 2 };
 
 // sort: "default"(정규직 우선, 그 안에서 마감 임박순) | "deadline"(고용형태 무관 마감 임박순). 상시는 맨 뒤.
@@ -75,13 +82,15 @@ export const EXAM_SOURCES = ["gosi_national", "gosi_local"];
 // category: "all" | "corp" | "civil" | "private"
 // employment: "all" | "regular"(정규직) | "contract"(계약직 = 기간제·임기제·무기계약·인턴 등 정규직이 아닌 것)
 // source: 출처 하나만 볼 때 그 이름(없으면 전부). sort: sortJobs 참고.
-export function splitJobs(all, { showClosed, category = "all", query, employment = "all", source = null, sort = "default" }, today) {
+// showInternal: 현직 공무원 대상(전입 등) 공고도 보여줄지(기본 숨김).
+export function splitJobs(all, { showClosed, showInternal = false, category = "all", query, employment = "all", source = null, sort = "default" }, today) {
   const q = (query || "").trim().toLowerCase();
   const hit = j => (!q || haystack(j).includes(q)) && (!source || j.source === source);
   const inCategory = j => !CATEGORY_SOURCES[category] || CATEGORY_SOURCES[category].includes(j.source);
   let jobs = [], exams = [];
   jobs = all.filter(j => j.kind === "job" && inCategory(j) && hit(j)
     && (showClosed || !j.deadline || j.deadline >= today)
+    && (showInternal || !isInternalOnly(j))
     && (!EMPLOYMENT_FILTER[employment] || employmentType(j) === EMPLOYMENT_FILTER[employment]));
   if (category === "all" || category === "civil") {
     exams = all.filter(j => j.kind === "exam" && hit(j))

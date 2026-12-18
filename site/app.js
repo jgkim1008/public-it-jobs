@@ -1,4 +1,4 @@
-import { isNew, dday, parseKeywords, matchKeywords, splitJobs, staleSources, employmentType, linkFor, companyBadges, SOURCE_CATEGORY, EXAM_SOURCES } from "./logic.js";
+import { isNew, dday, parseKeywords, matchKeywords, splitJobs, staleSources, employmentType, linkFor, companyBadges, isInternalOnly, SOURCE_CATEGORY, EXAM_SOURCES } from "./logic.js";
 
 // 해외 IP 차단으로 Mac(launchd)에서 수집하는 출처 (scripts/local_daily.sh)
 const MAC_SOURCES = ["alio", "gojobs", "gosi_national", "gosi_local"];
@@ -105,6 +105,7 @@ function card(job, keywords, isExam) {
   const badges = el("div", "badges");
   if (isNew(job, state.data.sources, state.data.updated_at)) badges.append(el("span", "badge new", "NEW"));
   if (isExam) badges.append(el("span", "badge exam", "시험"));
+  if (!isExam && isInternalOnly(job)) badges.append(el("span", "badge internal", "현직 공무원만"));
   else if (employmentType(job) === "regular") badges.append(el("span", "badge regular", "정규직"));
   else if (employmentType(job) === "nonregular") badges.append(el("span", "badge contract", "계약직"));
   for (const b of companyBadges(job)) badges.append(el("span", "badge company", b));
@@ -134,7 +135,7 @@ function card(job, keywords, isExam) {
 function renderList() {
   const keywords = parseKeywords($("highlight").value);
   const opts = {
-    showClosed: $("showClosed").checked, category: selected("category"), query: $("query").value,
+    showClosed: $("showClosed").checked, showInternal: $("showInternal").checked, category: selected("category"), query: $("query").value,
     employment: selected("employment"), source: state.source, sort: selected("sort"),
   };
   const { jobs, exams } = splitJobs(state.data.jobs, opts, state.today);
@@ -198,7 +199,7 @@ async function main() {
       renderList();
     });
   }
-  for (const id of ["query", "showClosed"]) $(id).addEventListener("input", renderList);
+  for (const id of ["query", "showClosed", "showInternal"]) $(id).addEventListener("input", renderList);
 }
 
 main();

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { runDate, isNew, dday, parseKeywords, matchKeywords, sortJobs, splitJobs, staleSources, employmentType, linkFor, companyBadges, SOURCE_CATEGORY, EXAM_SOURCES } from "../site/logic.js";
+import { runDate, isNew, dday, parseKeywords, matchKeywords, sortJobs, splitJobs, staleSources, employmentType, linkFor, companyBadges, SOURCE_CATEGORY, EXAM_SOURCES, isInternalOnly } from "../site/logic.js";
 
 test("runDate takes KST date part", () => assert.equal(runDate("2026-12-08T07:02:11+09:00"), "2026-12-08"));
 
@@ -188,4 +188,23 @@ test("출처 필터: 고른 출처의 공고·시험만", () => {
   assert.deepEqual([run("gosi_local").jobs, run("gosi_local").exams.map(j => j.id)], [[], ["e"]]);
   assert.deepEqual(run("jumpit").jobs.map(j => j.id), ["p"]);
   assert.ok(EXAM_SOURCES.includes("gosi_national") && !EXAM_SOURCES.includes("gojobs"));
+});
+
+test("isInternalOnly: 현직 공무원만 지원하는 전입·전출·인사교류 공고", () => {
+  const t = title => isInternalOnly({ title });
+  assert.equal(t("2026년도 공주교육대학교 전산8급 전입 희망자 모집 공고"), true);
+  assert.equal(t("○○시 전산직 전출 희망자 모집"), true);
+  assert.equal(t("2027년 상반기 전산직 인사교류 희망자 모집"), true);
+  assert.equal(t("충북대학교 국가공무원 경력경쟁채용(전산9급) 공고"), false);
+  assert.equal(t("국립공주대학교 산학협력단 기간제계약직(전산직) 신규 채용 공고"), false);
+});
+
+test("splitJobs hides internal-only jobs unless showInternal", () => {
+  const items = [
+    { id: "t", kind: "job", deadline: "2026-12-20", source: "gojobs", title: "전산8급 전입 희망자 모집 공고" },
+    { id: "o", kind: "job", deadline: "2026-12-20", source: "gojobs", title: "전산9급 경력경쟁채용 공고" },
+  ];
+  const run = opts => splitJobs(items, { showClosed: false, category: "all", query: "", ...opts }, "2026-12-08").jobs.map(j => j.id);
+  assert.deepEqual(run({}), ["o"]);
+  assert.deepEqual(run({ showInternal: true }).sort(), ["o", "t"]);
 });
