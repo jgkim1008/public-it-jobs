@@ -2,7 +2,9 @@ name: collect
 
 on:
   schedule:
-    - cron: '0 5 * * *'    # 매일 14:00 KST (하루 한 번)
+    # 13:37 KST. 예약 실행은 몇 시간씩 늦는 일이 잦아 대비용이고, 평소에는 Mac이 14:10에 바로 실행을 요청한다.
+    # 붐비는 정각(:00)은 피한다.
+    - cron: '37 4 * * *'
   workflow_dispatch:
   push:                    # Mac(지방직)·화면 변경 push → 테스트 후 배포만
     branches: [main]
@@ -58,7 +60,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -67,8 +69,15 @@ jobs:
           cp -r site _site
           cp data/jobs.json _site/jobs.json
           rm -f _site/package.json
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
+      # 업로드 직후 artifact가 잠깐 안 보여 "No artifacts named github-pages"로 실패하는 일이 있어 한 번 더 시도한다.
       - id: deployment
-        uses: actions/deploy-pages@v4
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+      - if: steps.deployment.outcome == 'failure'
+        run: sleep 30
+      - id: deployment_retry
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v5
