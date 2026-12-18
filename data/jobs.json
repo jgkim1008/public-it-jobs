@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-18T16:38:41+09:00",
+ "updated_at": "2026-12-18T17:42:50+09:00",
  "sources": {
   "alio": {
    "ok": false,
@@ -57,10 +57,10 @@
   },
   "jumpit": {
    "ok": true,
-   "raw_count": 701,
-   "count": 540,
+   "raw_count": 702,
+   "count": 541,
    "error": null,
-   "last_success": "2026-12-18T16:38:41+09:00",
+   "last_success": "2026-12-18T17:42:50+09:00",
    "cursor": "2026-10",
    "rejected": [
     "jumpit:55587226",
@@ -359,6 +359,7 @@
     "jumpit:55818377",
     "jumpit:55820094",
     "jumpit:55831134",
+    "jumpit:55834669",
     "jumpit:55835642",
     "jumpit:55836133",
     "jumpit:55841175",
@@ -12263,7 +12264,7 @@
    "posted_at": "2026-12-16",
    "deadline": "2027-01-14",
    "job": "기술지원,인공지능/머신러닝",
-   "career": "경력 5~10년",
+   "career": "경력 2~10년",
    "region": "경기 용인시 기흥구",
    "employment": null,
    "first_seen": "2026-12-17",
@@ -13065,6 +13066,28 @@
    "company_tags": [
     "평균연봉 7,000 이상",
     "평균연봉 상위 10%"
+   ]
+  },
+  {
+   "id": "jumpit:55880035",
+   "source": "jumpit",
+   "kind": "job",
+   "org": "엠투아이코퍼레이션",
+   "title": "로봇SI 경력 채용",
+   "url": "https://jumpit.saramin.co.kr/position/55880035",
+   "posted_at": "2026-12-18",
+   "deadline": "2027-01-16",
+   "job": "웹 풀스택 개발자,devops/시스템 엔지니어,서버/백엔드 개발자",
+   "career": "경력 3~10년",
+   "region": "경기 안양시",
+   "employment": null,
+   "first_seen": "2026-12-18",
+   "it_fields": null,
+   "employees": null,
+   "avg_salary": null,
+   "perks": [],
+   "company_tags": [
+    "평균연봉 6,000 이상"
    ]
   },
   {
