@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 지방직 시험 공고(해외 IP 차단)를 이 Mac에서 매일 수집하도록 LaunchAgent를 설치한다.
+# 국내 공공 사이트 공고(해외 IP 차단)를 이 Mac에서 매일 수집하도록 LaunchAgent를 설치한다.
 # 수집은 작업 사본을 강제로 원격과 맞추므로, 개발용 폴더가 아닌 전용 clone(~/.public-it-jobs/repo)에서 돈다.
 # 제거: launchctl bootout gui/$(id -u)/com.jgkim1008.public-it-jobs.local && rm ~/Library/LaunchAgents/com.jgkim1008.public-it-jobs.local.plist
 set -euo pipefail

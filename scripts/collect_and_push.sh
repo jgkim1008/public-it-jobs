@@ -2,7 +2,7 @@
 # 수집 → data/jobs.json 커밋 → push. 원격이 그사이 바뀌어 push가 실패하면 최신 상태에서 다시 수집한다.
 # 작업 사본을 origin/main으로 강제로 맞추므로(reset --hard) 수집 전용 clone에서만 실행할 것.
 # 사용법: scripts/collect_and_push.sh PYTHON [collector 인자...]
-#   예) scripts/collect_and_push.sh python --skip gosi_local
+#   예) scripts/collect_and_push.sh python --only jumpit
 set -u
 cd "$(dirname "$0")/.."
 PY="$1"; shift

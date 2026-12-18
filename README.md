@@ -3,14 +3,15 @@
 공기업·공공기관 IT 채용, 공무원 IT 채용, 국가직·지방직 공채 시험 공고, 그리고 "좋은 회사"의 민간 개발자 공고를 매일 자동으로 모아 한 페이지에 보여줍니다.
 
 - 페이지: https://jgkim1008.github.io/public-it-jobs/
-- 수집 시각: 매일 14:10 KST Mac(launchd)이 지방직 시험 공고를 수집하고 GitHub Actions 수집을 바로 실행 요청 / Mac이 꺼진 날은 GitHub 예약 실행(13:37 KST, 몇 시간씩 늦을 수 있음)이 대신 수집
+- 수집 시각: 매일 14:10 KST Mac(launchd)이 국내 공공 사이트(잡알리오·나라일터·국가직·지방직)를 수집하고 GitHub Actions 수집(점핏)을 바로 실행 요청 / 점핏은 Mac이 꺼진 날에도 GitHub 예약 실행(13:37 KST, 몇 시간씩 늦을 수 있음)으로 수집
+- 국내 공공 사이트는 GitHub 서버(해외 IP)에서 접속이 막혀(2026-12-18부터 잡알리오·나라일터·국가직도) Mac이 꺼진 날에는 갱신되지 않습니다
 
 | 출처 | 내용 | 수집 위치 |
 |---|---|---|
-| 잡알리오 | 공공기관 NCS 정보통신 진행중 공고 | GitHub Actions |
-| 나라일터 | 공무원·공공기관 모집공고 중 제목에 IT 키워드 | GitHub Actions |
-| 국가공무원 채용시스템 | 국가직 공채 시험 계획·일정 공고 | GitHub Actions |
-| 지방자치단체 인터넷원서접수센터 | 지방직 시험 계획 공고 (해외 IP 차단) | Mac |
+| 잡알리오 | 공공기관 NCS 정보통신 진행중 공고 | Mac |
+| 나라일터 | 공무원·공공기관 모집공고 중 제목에 IT 키워드 | Mac |
+| 국가공무원 채용시스템 | 국가직 공채 시험 계획·일정 공고 | Mac |
+| 지방자치단체 인터넷원서접수센터 | 지방직 시험 계획 공고 | Mac |
 | 점핏 | 민간 개발자 공고 중 좋은 회사(아래) | GitHub Actions |
 
 **좋은 회사**(하나라도 맞으면): 국민연금 가입자 300명 이상 / 30명 이상이면서 추정 평균연봉 5,500만 원 이상 / 점핏 회사 태그(대기업, 평균연봉 6,000 이상 등) / 제목·복지에 4.5일제·주4일제. 기준은 `config/rules.yml`의 `private:`에서 바꿀 수 있습니다(코드 기본값: `collector/rules.py`의 `PrivateRules`).
@@ -18,9 +19,9 @@
 
 ## 자주 하는 일
 
-- **지금 바로 수집:** `gh workflow run collect.yml` (또는 Actions 탭 → collect → Run workflow)
+- **지금 바로 수집:** `launchctl kickstart gui/$(id -u)/com.jgkim1008.public-it-jobs.local` (Mac 수집 후 GitHub 점핏 수집까지 요청) / 점핏만: `gh workflow run collect.yml`
 - **회사 색인 지금 갱신:** `gh workflow run companies.yml` (로컬: `.venv/bin/python -m collector.companies`)
 - **IT 판별 키워드 수정:** `config/rules.yml` 수정 후 push
-- **지방직 Mac 수집 설치:** `scripts/install_local.sh` / 로그: `~/Library/Logs/public-it-jobs.log`
+- **Mac 수집 설치:** `scripts/install_local.sh` / 로그: `~/Library/Logs/public-it-jobs.log`
 - **로컬 실행:** `python3.12 -m venv .venv && .venv/bin/pip install -e '.[dev]' && .venv/bin/python -m collector.main`
 - **테스트:** `.venv/bin/pytest -q && node --test tests/*.test.mjs`

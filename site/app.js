@@ -1,5 +1,7 @@
 import { isNew, dday, parseKeywords, matchKeywords, splitJobs, staleSources, employmentType, linkFor, companyBadges, SOURCE_CATEGORY, EXAM_SOURCES } from "./logic.js";
 
+// 해외 IP 차단으로 Mac(launchd)에서 수집하는 출처 (scripts/local_daily.sh)
+const MAC_SOURCES = ["alio", "gojobs", "gosi_national", "gosi_local"];
 const SOURCE_NAMES = { alio: "잡알리오", gojobs: "나라일터", gosi_national: "국가직 시험", gosi_local: "지방직 시험", jumpit: "점핏" };
 const STORE_KEY = "highlight";
 const EMPLOYMENT_KEY = "employment";
@@ -49,7 +51,7 @@ function renderHeader() {
     if (!s.ok) alerts.append(el("p", "alert", `${label} 수집 실패: ${s.error || "알 수 없는 오류"}`));
     else if (stale.has(name)) {
       const days = s.last_success ? Math.floor((Date.now() - Date.parse(s.last_success)) / 86400000) : null;
-      alerts.append(el("p", "alert warn", `${label}: ${days ? `${days}일째` : "한동안"} 갱신 안 됨${name === "gosi_local" ? " (Mac이 꺼져 있었는지 확인)" : ""}`));
+      alerts.append(el("p", "alert warn", `${label}: ${days ? `${days}일째` : "한동안"} 갱신 안 됨${MAC_SOURCES.includes(name) ? " (Mac이 꺼져 있었는지 확인)" : ""}`));
     }
   }
 

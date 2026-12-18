@@ -6,7 +6,7 @@ on:
     # 붐비는 정각(:00)은 피한다.
     - cron: '37 4 * * *'
   workflow_dispatch:
-  push:                    # Mac(지방직)·화면 변경 push → 테스트 후 배포만
+  push:                    # Mac 수집·화면 변경 push → 테스트 후 배포만
     branches: [main]
     paths: ['data/jobs.json', 'site/**']
 
@@ -46,12 +46,12 @@ jobs:
           python-version: '3.12'
           cache: pip
       - run: pip install -e .
-      # 지방직(local.gosi.go.kr)은 해외 IP 차단 → Mac에서 수집
+      # 잡알리오·나라일터·국가직·지방직 사이트는 해외 IP 차단 → Mac에서 수집, 여기서는 점핏만
       - name: Collect and push
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          scripts/collect_and_push.sh python --skip gosi_local
+          scripts/collect_and_push.sh python --only jumpit
 
   deploy:
     needs: [test, collect]
