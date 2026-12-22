@@ -1,12 +1,12 @@
 {
- "updated_at": "2026-12-22T11:30:44+09:00",
+ "updated_at": "2026-12-22T14:40:33+09:00",
  "sources": {
   "alio": {
    "ok": true,
-   "raw_count": 20,
+   "raw_count": 21,
    "count": 24,
    "error": null,
-   "last_success": "2026-12-22T11:28:42+09:00",
+   "last_success": "2026-12-22T14:40:33+09:00",
    "cursor": null,
    "rejected": [
     "alio:307977",
@@ -18,16 +18,17 @@
     "alio:308057",
     "alio:308081",
     "alio:308200",
-    "alio:308232"
+    "alio:308232",
+    "alio:308254"
    ]
   },
   "gojobs": {
    "ok": true,
-   "raw_count": 200,
+   "raw_count": 30,
    "count": 30,
    "error": null,
-   "last_success": "2026-12-22T11:28:42+09:00",
-   "cursor": "402707",
+   "last_success": "2026-12-22T14:40:33+09:00",
+   "cursor": "402725",
    "rejected": null
   },
   "gosi_national": {
@@ -35,16 +36,16 @@
    "raw_count": 10,
    "count": 4,
    "error": null,
-   "last_success": "2026-12-22T11:28:42+09:00",
+   "last_success": "2026-12-22T14:40:33+09:00",
    "cursor": null,
    "rejected": null
   },
   "gosi_local": {
    "ok": true,
    "raw_count": 10,
-   "count": 4,
+   "count": 3,
    "error": null,
-   "last_success": "2026-12-22T11:28:42+09:00",
+   "last_success": "2026-12-22T14:40:33+09:00",
    "cursor": null,
    "rejected": null
   },
@@ -396,26 +397,6 @@
    "posted_at": "2026-01-02",
    "deadline": null,
    "job": "일반",
-   "career": null,
-   "region": null,
-   "employment": null,
-   "first_seen": "2026-12-07",
-   "it_fields": null,
-   "employees": null,
-   "avg_salary": null,
-   "perks": null,
-   "company_tags": null
-  },
-  {
-   "id": "gosi_local:2026-17-3993",
-   "source": "gosi_local",
-   "kind": "exam",
-   "org": "경기도",
-   "title": "2026년도 제2회 경기도 공무직원(무기계약근로자) 통합채용시험 시행계획 공고",
-   "url": "https://local.gosi.go.kr/klid/sihum/examgosiView.do?strOperOrgCd=17&strSeq=3993&strClass=1&strOperYy=2026",
-   "posted_at": "2026-10-01",
-   "deadline": null,
-   "job": null,
    "career": null,
    "region": null,
    "employment": null,
