@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-22T14:40:33+09:00",
+ "updated_at": "2026-12-22T14:42:28+09:00",
  "sources": {
   "alio": {
    "ok": true,
@@ -51,10 +51,10 @@
   },
   "jumpit": {
    "ok": true,
-   "raw_count": 699,
-   "count": 585,
+   "raw_count": 698,
+   "count": 588,
    "error": null,
-   "last_success": "2026-12-22T11:30:44+09:00",
+   "last_success": "2026-12-22T14:42:28+09:00",
    "cursor": "2026-10",
    "rejected": [
     "jumpit:55625785",
@@ -14248,6 +14248,72 @@
    "it_fields": null,
    "employees": 35,
    "avg_salary": 6137,
+   "perks": [],
+   "company_tags": [
+    "평균연봉 7,000 이상",
+    "평균연봉 상위 10%"
+   ]
+  },
+  {
+   "id": "jumpit:55903860",
+   "source": "jumpit",
+   "kind": "job",
+   "org": "파이오링크",
+   "title": "Private Cloud Kubernetes 플랫폼 개발자",
+   "url": "https://jumpit.saramin.co.kr/position/55903860",
+   "posted_at": "2026-12-22",
+   "deadline": "2027-01-20",
+   "job": "devops/시스템 엔지니어,서버/백엔드 개발자",
+   "career": "경력 1~5년",
+   "region": "서울 금천구",
+   "employment": null,
+   "first_seen": "2026-12-22",
+   "it_fields": null,
+   "employees": 497,
+   "avg_salary": 4652,
+   "perks": [],
+   "company_tags": []
+  },
+  {
+   "id": "jumpit:55905361",
+   "source": "jumpit",
+   "kind": "job",
+   "org": "올거나이즈코리아",
+   "title": "DevOps Engineer",
+   "url": "https://jumpit.saramin.co.kr/position/55905361",
+   "posted_at": "2026-12-22",
+   "deadline": "2027-01-20",
+   "job": "devops/시스템 엔지니어",
+   "career": "경력 3~15년",
+   "region": "서울 강남구",
+   "employment": null,
+   "first_seen": "2026-12-22",
+   "it_fields": null,
+   "employees": 45,
+   "avg_salary": 6016,
+   "perks": [],
+   "company_tags": [
+    "평균연봉 7,000 이상",
+    "평균연봉 상위 10%"
+   ]
+  },
+  {
+   "id": "jumpit:55905469",
+   "source": "jumpit",
+   "kind": "job",
+   "org": "올거나이즈코리아",
+   "title": "Technical Account Manager",
+   "url": "https://jumpit.saramin.co.kr/position/55905469",
+   "posted_at": "2026-12-22",
+   "deadline": "2027-01-20",
+   "job": "인공지능/머신러닝",
+   "career": "경력 5~20년",
+   "region": "서울 강남구",
+   "employment": null,
+   "first_seen": "2026-12-22",
+   "it_fields": null,
+   "employees": 45,
+   "avg_salary": 6016,
    "perks": [],
    "company_tags": [
     "평균연봉 7,000 이상",
