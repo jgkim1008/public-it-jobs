@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-24T14:42:26+09:00",
+ "updated_at": "2026-12-24T14:44:33+09:00",
  "sources": {
   "alio": {
    "ok": false,
@@ -51,15 +51,12 @@
   },
   "jumpit": {
    "ok": true,
-   "raw_count": 709,
-   "count": 613,
+   "raw_count": 705,
+   "count": 618,
    "error": null,
-   "last_success": "2026-12-23T20:46:17+09:00",
+   "last_success": "2026-12-24T14:44:33+09:00",
    "cursor": "2026-10",
    "rejected": [
-    "jumpit:55644077",
-    "jumpit:55644086",
-    "jumpit:55644091",
     "jumpit:55656349",
     "jumpit:55656356",
     "jumpit:55656371",
@@ -68,10 +65,6 @@
     "jumpit:55657117",
     "jumpit:55657184",
     "jumpit:55657202",
-    "jumpit:55657685",
-    "jumpit:55659050",
-    "jumpit:55659107",
-    "jumpit:55659190",
     "jumpit:55660060",
     "jumpit:55660070",
     "jumpit:55660088",
@@ -382,13 +375,23 @@
     "jumpit:55901715",
     "jumpit:55906133",
     "jumpit:55906151",
+    "jumpit:55912534",
     "jumpit:55912536",
+    "jumpit:55912537",
+    "jumpit:55912544",
     "jumpit:55912553",
     "jumpit:55912562",
     "jumpit:55913034",
     "jumpit:55913853",
     "jumpit:55916509",
-    "jumpit:55917780"
+    "jumpit:55917780",
+    "jumpit:55919801",
+    "jumpit:55919992",
+    "jumpit:55920123",
+    "jumpit:55920126",
+    "jumpit:55920129",
+    "jumpit:55920136",
+    "jumpit:55920140"
    ]
   }
  },
@@ -14922,6 +14925,116 @@
    "it_fields": null,
    "employees": 144,
    "avg_salary": 5584,
+   "perks": [],
+   "company_tags": [
+    "평균연봉 6,000 이상"
+   ]
+  },
+  {
+   "id": "jumpit:55923222",
+   "source": "jumpit",
+   "kind": "job",
+   "org": "옵토전자",
+   "title": "결상광학 설계 및 개발 경력 채용",
+   "url": "https://jumpit.saramin.co.kr/position/55923222",
+   "posted_at": "2026-12-24",
+   "deadline": "2027-01-22",
+   "job": "서버/백엔드 개발자",
+   "career": "경력 1~20년",
+   "region": "경기 시흥시",
+   "employment": null,
+   "first_seen": "2026-12-24",
+   "it_fields": null,
+   "employees": null,
+   "avg_salary": null,
+   "perks": [],
+   "company_tags": [
+    "평균연봉 6,000 이상"
+   ]
+  },
+  {
+   "id": "jumpit:55923254",
+   "source": "jumpit",
+   "kind": "job",
+   "org": "옵토전자",
+   "title": "WLO 공정/제조기술 경력 채용",
+   "url": "https://jumpit.saramin.co.kr/position/55923254",
+   "posted_at": "2026-12-24",
+   "deadline": "2027-01-22",
+   "job": "서버/백엔드 개발자",
+   "career": "경력 5~15년",
+   "region": "경기 시흥시",
+   "employment": null,
+   "first_seen": "2026-12-24",
+   "it_fields": null,
+   "employees": null,
+   "avg_salary": null,
+   "perks": [],
+   "company_tags": [
+    "평균연봉 6,000 이상"
+   ]
+  },
+  {
+   "id": "jumpit:55923273",
+   "source": "jumpit",
+   "kind": "job",
+   "org": "옵토전자",
+   "title": "연구소 기구설계 채용",
+   "url": "https://jumpit.saramin.co.kr/position/55923273",
+   "posted_at": "2026-12-24",
+   "deadline": "2027-01-22",
+   "job": "서버/백엔드 개발자",
+   "career": "경력 3~15년",
+   "region": "경기 시흥시",
+   "employment": null,
+   "first_seen": "2026-12-24",
+   "it_fields": null,
+   "employees": null,
+   "avg_salary": null,
+   "perks": [],
+   "company_tags": [
+    "평균연봉 6,000 이상"
+   ]
+  },
+  {
+   "id": "jumpit:55920106",
+   "source": "jumpit",
+   "kind": "job",
+   "org": "스콥정보통신",
+   "title": "서버개발자 채용",
+   "url": "https://jumpit.saramin.co.kr/position/55920106",
+   "posted_at": "2026-12-25",
+   "deadline": "2027-01-23",
+   "job": null,
+   "career": "경력 3~15년",
+   "region": "서울 서초구",
+   "employment": null,
+   "first_seen": "2026-12-24",
+   "it_fields": null,
+   "employees": null,
+   "avg_salary": null,
+   "perks": [],
+   "company_tags": [
+    "평균연봉 6,000 이상"
+   ]
+  },
+  {
+   "id": "jumpit:55922305",
+   "source": "jumpit",
+   "kind": "job",
+   "org": "바로팜",
+   "title": "데이터 엔지니어 채용",
+   "url": "https://jumpit.saramin.co.kr/position/55922305",
+   "posted_at": "2026-12-28",
+   "deadline": "2027-01-26",
+   "job": "빅데이터 엔지니어",
+   "career": "경력 7~20년",
+   "region": "서울 동작구",
+   "employment": null,
+   "first_seen": "2026-12-24",
+   "it_fields": null,
+   "employees": null,
+   "avg_salary": null,
    "perks": [],
    "company_tags": [
     "평균연봉 6,000 이상"
