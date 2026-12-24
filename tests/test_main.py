@@ -4,6 +4,7 @@ from pathlib import Path
 
 from collector.main import parse_args, run
 from collector.models import FetchResult, Job, SourceError
+from collector.rules import fingerprint, load_rules
 
 T = date(2026, 12, 8)
 RULES = Path(__file__).resolve().parent.parent / "config" / "rules.yml"
@@ -23,12 +24,12 @@ def test_run_all_fail_returns_1(tmp_path):
     assert json.loads((tmp_path / "jobs.json").read_text())["sources"]["alio"]["ok"] is False
 
 
-def test_run_partial_fail_returns_0(tmp_path):
+def test_run_partial_fail_keeps_other_sources(tmp_path):
     def broken(*a):
         raise RuntimeError("파서 깨짐")
 
     good = lambda *a: FetchResult([job("alio:1")], 1)
-    assert run(tmp_path / "jobs.json", RULES, T, sources={"alio": good, "gojobs": broken}) == 0
+    assert run(tmp_path / "jobs.json", RULES, T, sources={"alio": good, "gojobs": broken}) == 3
     data = json.loads((tmp_path / "jobs.json").read_text("utf-8"))
     assert data["sources"]["gojobs"]["error"] == "RuntimeError: 파서 깨짐"
 
@@ -120,7 +121,7 @@ def test_jumpit_job_with_perks_is_known(tmp_path):
     # 점핏은 상세 확인 표시가 perks(빈 목록 포함)다
     p = tmp_path / "j.json"
     jobs = [job("jumpit:1", perks=[]).to_dict(), job("jumpit:2").to_dict()]
-    p.write_text(json.dumps({"jobs": jobs, "sources": {"jumpit": {"ok": True, "rejected": [], "cursor": "2026-10"}}}))
+    p.write_text(json.dumps({"jobs": jobs, "sources": {"jumpit": {"ok": True, "rejected": [], "cursor": "2026-10", "rules": fingerprint(load_rules(RULES), "jumpit")}}}))
     got = []
 
     def src(session, rules, today, prev=None):

@@ -8,7 +8,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 HEARTBEAT = timedelta(hours=46)  # 변화가 없어도 이 간격마다 한 번은 커밋 → 화면의 "갱신 안 됨" 판단용
-STATUS_KEYS = ("ok", "error", "count")
+STATUS_KEYS = ("ok", "error", "count", "rules")
 
 
 def meaningful_change(old: dict | None, new: dict) -> bool:

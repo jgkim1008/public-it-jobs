@@ -40,7 +40,7 @@ def test_gojobs_stops_on_old_page(monkeypatch, R):
 
     monkeypatch.setattr(gojobs, "get_html", fake)
     gojobs.fetch(None, R, date(2026, 12, 7))
-    assert calls == list(range(1, gojobs.MAX_PAGES + 1)) and gojobs.MAX_PAGES == 30  # 최근 공고만 있는 쪽이 반복되면 최대 30쪽에서 멈춤
+    assert calls == list(range(1, gojobs.MAX_PAGES + 1)) and gojobs.MAX_PAGES == 200  # 최근 공고만 있는 쪽이 반복되면 최대 쪽수에서 멈춤
 
 
 def test_gojobs_keeps_it_posting(monkeypatch, R):

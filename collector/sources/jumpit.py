@@ -12,7 +12,7 @@ from pathlib import Path
 
 from collector.companies import lookup
 from collector.http import get_html
-from collector.models import FetchResult, Job, SourceError, SourcePrev
+from collector.models import FetchResult, Job, SourceError, SourcePrev, check_details
 from collector.rules import Rules
 
 SOURCE = "jumpit"
@@ -69,8 +69,11 @@ def fetch(session, rules: Rules, today: date, prev: SourcePrev | None = None) ->
 
     listed: dict[str, Job] = {}
     raw = 0
+    total = None
     for page in range(1, MAX_PAGES + 1):
-        rows = parse_list(get_html(session, LIST_URL, params={"sort": "reg_dt", "page": page, "size": PAGE_SIZE}))
+        text = get_html(session, LIST_URL, params={"sort": "reg_dt", "page": page, "size": PAGE_SIZE})
+        rows = parse_list(text)
+        total = json.loads(text)["result"].get("totalCount") or total
         if page == 1 and not rows:
             raise SourceError("파싱 0건")
         raw += len(rows)
@@ -80,6 +83,7 @@ def fetch(session, rules: Rules, today: date, prev: SourcePrev | None = None) ->
             break
 
     kept, rejected = [], []
+    attempted = failed = 0
     for j in listed.values():
         company = lookup(index, j.__dict__.pop("_serial", ""), j.org)
         if company:
@@ -90,13 +94,17 @@ def fetch(session, rules: Rules, today: date, prev: SourcePrev | None = None) ->
         if j.id in rejected_before:
             rejected.append(j.id)
             continue
+        attempted += 1
         try:
             detail = json.loads(get_html(session, DETAIL_URL.format(id=j.id.split(":", 1)[1])))["result"]
         except (SourceError, ValueError, KeyError):
+            failed += 1
             continue  # 판정 보류: 다음 수집에서 다시 확인
         tags = [t.get("name") for t in detail.get("tags") or []]
         j.company_tags = [t for t in rules.private.good_tags if t in tags]
         j.perks = find_perks(f"{j.title}\n{detail.get('welfares') or ''}", rules)
         j.posted_at = (detail.get("publishedAt") or "")[:10] or None
         (kept.append(j) if company or j.company_tags or j.perks else rejected.append(j.id))
-    return FetchResult(jobs=kept, raw_count=raw, cursor=month, rejected=rejected)
+    check_details(attempted, failed)
+    complete = total is not None and len(listed) >= total  # 읽는 사이 목록이 밀려 빠진 공고가 있으면 False
+    return FetchResult(jobs=kept, raw_count=raw, cursor=month, rejected=rejected, listed=list(listed) if complete else None)

@@ -51,3 +51,10 @@ class FetchResult:
     raw_count: int = 0  # 파싱된 원본 행 수
     cursor: str | None = None  # 다음 수집에서 "여기까지는 이미 봤다"를 판단하는 값(출처별 의미)
     rejected: list[str] | None = None  # 상세 확인으로 제외한 공고 ID(현재 목록에 있는 것만). None = 추적 안 함
+    listed: list[str] | None = None  # 출처의 전체 목록을 빠짐없이 읽었을 때 그 공고 ID 전부. None = 전체인지 모름
+
+
+def check_details(attempted: int, failed: int) -> None:
+    """상세 페이지를 연 것 중 절반 넘게(3건 이상) 실패했으면 한두 공고의 문제가 아니라 출처 장애로 본다."""
+    if failed >= 3 and failed * 2 > attempted:
+        raise SourceError(f"상세 페이지 {attempted}건 중 {failed}건 실패")

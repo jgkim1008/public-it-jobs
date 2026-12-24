@@ -10,12 +10,13 @@ from pathlib import Path
 from collector.dates import now_kst_iso, today_kst
 from collector.http import make_session
 from collector.models import SourceError, SourcePrev
-from collector.rules import load_rules
+from collector.rules import fingerprint, load_rules, title_passes
 from collector.sources import SOURCES
 from collector.store import merge
 
 ROOT = Path(__file__).resolve().parent.parent
 DETAIL_MARKS = {"it_fields", "perks"}
+PARTIAL_FAILURE = 3  # 종료 코드: 일부 출처만 실패(2는 argparse 사용법 오류가 쓴다)
 
 
 def run(
@@ -38,6 +39,8 @@ def run(
 
     def prev_for(name: str) -> SourcePrev:
         st = prev_status.get(name, {})
+        if st.get("rules") != fingerprint(rules, name):
+            return SourcePrev()  # 규칙이 바뀌었으면 지난 판정을 버리고 다시 판정한다
         # 상세 판정을 마친 공고만 "이미 아는 공고"로 본다: 상태에 rejected 기록이 있고(예전 방식 데이터 제외)
         # 공고에 상세 확인 표시(잡알리오 it_fields, 점핏 perks)가 있어야 한다. 표시가 없으면 상세를 한 번 더 연다.
         checked = st.get("rejected") is not None
@@ -59,13 +62,18 @@ def run(
         r = results[name]
         print(f"[{name}] " + (f"실패: {r}" if isinstance(r, Exception) else f"원본 {r.raw_count}건, 표시 {len(r.jobs)}건"))
 
+    succeeded = {n for n, r in results.items() if not isinstance(r, Exception)}
+    if old:  # 제목으로 판정하는 출처는 저장분도 지금 규칙으로 다시 거른다
+        old = {**old, "jobs": [j for j in old_jobs if j["source"] not in succeeded or title_passes(j["source"], j["title"], rules)]}
     out = merge(old, results, today, now_kst_iso())
+    for name in names:
+        out["sources"][name]["rules"] = fingerprint(rules, name) if name in succeeded else prev_status.get(name, {}).get("rules")
     data_path.parent.mkdir(parents=True, exist_ok=True)
     data_path.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", "utf-8")
 
-    if names and all(isinstance(r, Exception) for r in results.values()):
-        return 1
-    return 0
+    if len(succeeded) == len(names):
+        return 0
+    return PARTIAL_FAILURE if succeeded else 1
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:

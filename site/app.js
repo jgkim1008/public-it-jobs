@@ -1,4 +1,4 @@
-import { isNew, dday, parseKeywords, matchKeywords, splitJobs, staleSources, employmentType, linkFor, companyBadges, isInternalOnly, SOURCE_CATEGORY, EXAM_SOURCES } from "./logic.js";
+import { isNew, dday, parseKeywords, matchKeywords, splitJobs, staleSources, employmentType, linkFor, companyBadges, isInternalOnly, openCounts, SOURCE_CATEGORY, EXAM_SOURCES } from "./logic.js";
 
 // 해외 IP 차단으로 Mac(launchd)에서 수집하는 출처 (scripts/local_daily.sh)
 const MAC_SOURCES = ["alio", "gojobs", "gosi_national", "gosi_local"];
@@ -57,6 +57,7 @@ function renderHeader() {
 
   const ul = $("sources");
   ul.replaceChildren();
+  const counts = openCounts(jobs, state.today);
   for (const name of Object.keys(SOURCE_NAMES)) {
     const s = sources[name];
     if (!s) continue;
@@ -64,7 +65,7 @@ function renderHeader() {
     const b = el("button", `chip ${bad ? "bad" : "good"}`);
     b.type = "button";
     b.dataset.source = name;
-    b.append(el("span", "chip-name", SOURCE_NAMES[name]), el("span", "chip-val", s.ok ? `${s.count}건` : "실패"));
+    b.append(el("span", "chip-name", SOURCE_NAMES[name]), el("span", "chip-val", s.ok ? `${counts[name] || 0}건` : "실패"));
     const li = el("li");
     li.append(b);
     ul.append(li);

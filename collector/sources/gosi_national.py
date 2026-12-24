@@ -7,9 +7,10 @@ from datetime import date
 from bs4 import BeautifulSoup
 
 from collector.dates import parse_date
-from collector.http import get_html
-from collector.models import FetchResult, Job, SourceError, SourcePrev
-from collector.rules import Rules, is_exam_notice
+from collector.http import get_html, post_html
+from collector.models import FetchResult, Job, SourcePrev
+from collector.rules import Rules
+from collector.sources.exam_pages import fetch_exam_pages
 from collector.text import clean
 
 SOURCE = "gosi_national"
@@ -43,8 +44,10 @@ def parse_list(html: str) -> list[Job]:
     return jobs
 
 
+def _page(session, page: int) -> list[Job]:
+    # 쪽 넘김은 목록 폼(frm1)의 hdn_curr_page를 POST해야 한다.
+    return parse_list(get_html(session, LIST_URL) if page == 1 else post_html(session, LIST_URL, {"hdn_curr_page": page}))
+
+
 def fetch(session, rules: Rules, today: date, prev: SourcePrev | None = None) -> FetchResult:
-    rows = parse_list(get_html(session, LIST_URL))
-    if not rows:
-        raise SourceError("파싱 0건")
-    return FetchResult(jobs=[j for j in rows if is_exam_notice(j.title, rules)], raw_count=len(rows))
+    return fetch_exam_pages(lambda page: _page(session, page), rules, today)

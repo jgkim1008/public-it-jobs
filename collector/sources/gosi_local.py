@@ -9,7 +9,8 @@ from bs4 import BeautifulSoup
 from collector.dates import parse_date
 from collector.http import get_html, post_html
 from collector.models import FetchResult, Job, SourceError, SourcePrev
-from collector.rules import Rules, is_exam_notice
+from collector.rules import Rules
+from collector.sources.exam_pages import fetch_exam_pages
 from collector.text import clean
 
 SOURCE = "gosi_local"
@@ -56,7 +57,4 @@ def parse_list(html: str) -> list[Job]:
 
 def fetch(session, rules: Rules, today: date, prev: SourcePrev | None = None) -> FetchResult:
     pass_gate(session)
-    rows = parse_list(get_html(session, LIST_URL))
-    if not rows:
-        raise SourceError("파싱 0건")
-    return FetchResult(jobs=[j for j in rows if is_exam_notice(j.title, rules)], raw_count=len(rows))
+    return fetch_exam_pages(lambda page: parse_list(get_html(session, LIST_URL, params={"pageNo": page})), rules, today)

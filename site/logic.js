@@ -37,12 +37,16 @@ export function matchKeywords(job, keywords) {
 }
 
 const NONREGULAR_WORDS = /기간제|임기제|계약직|계약근로|한시|대체|단기|인턴|시간선택|공무직|무기계약|위촉|아르바이트/;
-const REGULAR_WORDS = /공무원|공채|경력경쟁|공개경쟁|정규직/;
+const REGULAR_WORDS = /공무원|특정직|공채|경력경쟁|공개경쟁|정규직/;
 
 // "regular" | "nonregular" | null(알 수 없음).
+// IT 분야 이름에 고용형태가 적혀 있으면 그것이 우선(공고 전체의 고용형태는 IT가 아닌 자리와 섞여 있다).
 // 고용형태 칸(잡알리오)이 있으면 그것으로, 없으면(나라일터) 제목의 단어로 추정한다.
 export function employmentType(job) {
   const t = job.title || "";
+  const it = job.it_fields || [];
+  if (it.some(f => /(^|[^비])정규직/.test(f))) return "regular";
+  if (it.length && it.every(f => NONREGULAR_WORDS.test(f))) return "nonregular";
   if (/(^|[^비])정규직/.test(t)) return "regular"; // 제목에 정규직이 명시되면 우선(고용형태 칸이 "비정규직 외 1"처럼 섞인 경우)
   if (job.employment) return /(^|[^비])정규직/.test(job.employment) ? "regular" : "nonregular";
   if (NONREGULAR_WORDS.test(t)) return "nonregular";
@@ -92,6 +96,10 @@ export function splitJobs(all, { showClosed, showInternal = false, category = "a
     && (showClosed || !j.deadline || j.deadline >= today)
     && (showInternal || !isInternalOnly(j))
     && (!EMPLOYMENT_FILTER[employment] || employmentType(j) === EMPLOYMENT_FILTER[employment]));
+  // 나라일터와 잡알리오에 같이 올린 공고는 정보가 더 많은 잡알리오 것만 보여준다.
+  const sameAs = j => `${j.org}|${j.title}`.replace(/\s+/g, "");
+  const onAlio = new Set(jobs.filter(j => j.source === "alio").map(sameAs));
+  jobs = jobs.filter(j => j.source !== "gojobs" || !onAlio.has(sameAs(j)));
   if (category === "all" || category === "civil") {
     exams = all.filter(j => j.kind === "exam" && hit(j))
       .sort((a, b) => (b.posted_at || "").localeCompare(a.posted_at || ""));
@@ -126,4 +134,13 @@ export function companyBadges(job) {
   if (job.employees) out.push(`직원 ${job.employees.toLocaleString("en-US")}명`);
   if (job.avg_salary) out.push(`평균 ${job.avg_salary.toLocaleString("en-US")}만(추정)`);
   return [...out, ...(job.company_tags || []), ...(job.perks || [])];
+}
+// 출처별 건수: 기본 화면에 보이는 것(마감·현직 공무원 대상 제외)과 같게 센다.
+export function openCounts(all, today) {
+  const out = {};
+  for (const j of all) {
+    if (j.kind === "job" && ((j.deadline && j.deadline < today) || isInternalOnly(j))) continue;
+    out[j.source] = (out[j.source] || 0) + 1;
+  }
+  return out;
 }

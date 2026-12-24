@@ -10,7 +10,7 @@ from bs4 import BeautifulSoup
 
 from collector.dates import parse_date
 from collector.http import get_html
-from collector.models import FetchResult, Job, SourceError, SourcePrev
+from collector.models import FetchResult, Job, SourceError, SourcePrev, check_details
 from collector.rules import Rules, guess_career, is_it
 from collector.text import clean
 
@@ -53,6 +53,8 @@ def parse_list(html: str) -> list[Job]:
 def parse_detail(html: str) -> tuple[list[str], list[str]]:
     """상세 페이지의 채용분야(전형별 표의 th.interviewName)와 근무분야(쉼표 구분) 목록."""
     soup = BeautifulSoup(html, "html.parser")
+    if not any(clean(th.get_text()) == "근무분야" for th in soup.find_all("th")):
+        raise SourceError("상세 페이지 형식이 아님")  # 점검 페이지 등: 비IT로 판정하면 안 된다
     positions = [p for p in (clean(th.get_text(" ")) for th in soup.select("th.interviewName")) if p]
     work: list[str] = []
     for th in soup.find_all("th"):
@@ -84,6 +86,7 @@ def fetch(session, rules: Rules, today: date, prev: SourcePrev | None = None) ->
             break
 
     kept, rejected = [], []
+    attempted = failed = 0
     for j in listed.values():
         if j.id in prev.known_ids:
             kept.append(j)  # it_fields는 저장분에서 이어받는다(store.merge)
@@ -91,13 +94,16 @@ def fetch(session, rules: Rules, today: date, prev: SourcePrev | None = None) ->
         if j.id in prev.rejected:
             rejected.append(j.id)
             continue
+        attempted += 1
         try:
             positions, work = parse_detail(get_html(session, j.url))
         except SourceError:
+            failed += 1
             continue  # 판정 보류: 다음 수집에서 다시 확인
         if is_it(" / ".join([j.title, *positions, *work]), rules, rules.alio_keywords):
             j.it_fields = it_fields(positions, work, rules)
             kept.append(j)
         else:
             rejected.append(j.id)
+    check_details(attempted, failed)
     return FetchResult(jobs=kept, raw_count=raw, rejected=rejected)

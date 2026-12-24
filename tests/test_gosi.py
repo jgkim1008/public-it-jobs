@@ -24,6 +24,7 @@ def test_national_parse_fixture():
 
 def test_national_filter(monkeypatch, R):
     monkeypatch.setattr(gosi_national, "get_html", lambda *a, **k: read("gosi_national_list.html"))
+    monkeypatch.setattr(gosi_national, "post_html", lambda *a, **k: read("gosi_national_list.html"))
     res = gosi_national.fetch(None, R, date(2026, 12, 7))
     ids = {j.id for j in res.jobs}
     assert {"gosi_national:4984", "gosi_national:4836", "gosi_national:4986", "gosi_national:4985"} <= ids

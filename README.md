@@ -4,6 +4,7 @@
 
 - 페이지: https://jgkim1008.github.io/public-it-jobs/
 - 수집 시각: 매일 14시 이후 Mac(launchd, 1시간마다 확인해 하루 한 번 — 잠자기 중이었으면 깨어난 뒤 1시간 안에)이 국내 공공 사이트(잡알리오·나라일터·국가직·지방직)를 수집하고 GitHub Actions 수집(점핏)을 바로 실행 요청 / 점핏은 Mac이 꺼진 날에도 GitHub 예약 실행(13:37 KST, 몇 시간씩 늦을 수 있음)으로 수집
+- 일부 출처만 실패해도 Mac이 1시간마다 다시 시도합니다(자정까지)
 - 국내 공공 사이트는 GitHub 서버(해외 IP)에서 접속이 막혀(2026-12-18부터 잡알리오·나라일터·국가직도) Mac이 꺼진 날에는 갱신되지 않습니다
 
 | 출처 | 내용 | 수집 위치 |
@@ -19,9 +20,9 @@
 
 ## 자주 하는 일
 
-- **지금 바로 수집:** `launchctl kickstart gui/$(id -u)/com.jgkim1008.public-it-jobs.local` (Mac 수집 후 GitHub 점핏 수집까지 요청) / 점핏만: `gh workflow run collect.yml`
+- **지금 바로 수집:** `FORCE=1 ~/.public-it-jobs/repo/scripts/local_daily.sh ~/.public-it-jobs/repo/.venv/bin/python` (Mac 수집 후 GitHub 점핏 수집까지 요청. `launchctl kickstart`는 14시 전이거나 오늘 수집이 끝났으면 아무것도 하지 않음) / 점핏만: `gh workflow run collect.yml`
 - **회사 색인 지금 갱신:** `gh workflow run companies.yml` (로컬: `.venv/bin/python -m collector.companies`)
-- **IT 판별 키워드 수정:** `config/rules.yml` 수정 후 push
+- **IT 판별 키워드 수정:** `config/rules.yml` 수정 후 push (다음 수집 때 저장된 공고와 이전에 탈락한 공고도 새 규칙으로 다시 판정)
 - **Mac 수집 설치:** `scripts/install_local.sh` / 로그: `~/Library/Logs/public-it-jobs.log`
 - **로컬 실행:** `python3.12 -m venv .venv && .venv/bin/pip install -e '.[dev]' && .venv/bin/python -m collector.main`
 - **테스트:** `.venv/bin/pytest -q && node --test tests/*.test.mjs`

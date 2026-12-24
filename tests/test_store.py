@@ -111,8 +111,8 @@ def test_count_matches_stored_jobs():
 
 
 def test_currently_listed_item_is_not_pruned():
-    listed = job("gosi_local:1", src="gosi_local", kind="exam", deadline=None, posted_at="2026-08-01")
-    gone = job("gosi_local:2", src="gosi_local", kind="exam", deadline=None, posted_at="2026-08-01", first_seen="2026-08-01")
+    listed = job("gosi_local:1", src="gosi_local", kind="exam", deadline=None, posted_at="2026-01-01")
+    gone = job("gosi_local:2", src="gosi_local", kind="exam", deadline=None, posted_at="2026-01-01", first_seen="2026-01-01")
     out = merge({"jobs": [gone.to_dict()]}, {"gosi_local": FetchResult([listed], 10)}, T, NOW)
     assert [j["id"] for j in out["jobs"]] == ["gosi_local:1"]
     assert out["sources"]["gosi_local"]["count"] == 1

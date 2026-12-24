@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import hashlib
+import json
 import re
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 import yaml
@@ -39,6 +41,32 @@ def load_rules(path: Path) -> Rules:
         alio_keywords=list(data.get("alio_keywords", [])),
         private=PrivateRules(**(data.get("private") or {})),
     )
+
+
+# 출처별로 판정에 쓰는 규칙. 이 값이 바뀌면 그 출처는 지난 판정을 버리고 다시 판정한다.
+_EXAM_FIELDS = ("it_keywords", "it_exclude", "exam_include", "exam_exclude")
+_SOURCE_FIELDS = {
+    "alio": ("it_exclude", "alio_keywords"),
+    "gojobs": ("it_keywords", "it_exclude", "job_exclude"),
+    "gosi_national": _EXAM_FIELDS,
+    "gosi_local": _EXAM_FIELDS,
+    "jumpit": ("private",),
+}
+
+
+def fingerprint(rules: Rules, source: str) -> str:
+    values = asdict(rules)
+    used = {k: values[k] for k in _SOURCE_FIELDS.get(source, values)}
+    return hashlib.sha256(json.dumps(used, ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:12]
+
+
+def title_passes(source: str, title: str, rules: Rules) -> bool:
+    """제목만으로 판정하는 출처의 공고가 지금 규칙을 통과하는지. 상세를 봐야 하는 출처는 항상 True."""
+    if source == "gojobs":
+        return is_it(title, rules) and not is_job_followup(title, rules)
+    if source in ("gosi_national", "gosi_local"):
+        return is_exam_notice(title, rules)
+    return True
 
 
 def _spans(text: str, word: str) -> list[tuple[int, int]]:

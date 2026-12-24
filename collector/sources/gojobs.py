@@ -9,13 +9,13 @@ from bs4 import BeautifulSoup
 from collector.dates import parse_date
 from collector.http import get_html
 from collector.models import FetchResult, Job, SourceError, SourcePrev
-from collector.rules import Rules, guess_career, is_it, is_job_followup
+from collector.rules import Rules, guess_career, title_passes
 from collector.text import clean
 
 SOURCE = "gojobs"
 LIST_URL = "https://www.gojobs.go.kr/apmList.do"
 VIEW_URL = "https://www.gojobs.go.kr/apmView.do?empmnsn={sn}"
-MAX_PAGES = 30  # 하루 50건 안팎이 올라와 15쪽은 약 3일치뿐이다
+MAX_PAGES = 200  # 많은 날은 하루 100건 넘게 올라온다. 14일(LOOKBACK_DAYS)치를 다 읽을 수 있는 여유
 LOOKBACK_DAYS = 14
 _VIEW = re.compile(r"fn_apmView\(\s*'(\d+)'\s*,\s*'(\d+)'\s*\)")
 
@@ -50,7 +50,8 @@ def parse_list(html: str) -> list[Job]:
 
 def fetch(session, rules: Rules, today: date, prev: SourcePrev | None = None) -> FetchResult:
     """증분 수집: 목록은 최신순이므로, 한 쪽의 모든 공고가 지난번 최대 번호(cursor) 이하면 멈춘다.
-    cursor가 없으면(첫 실행) 최근 LOOKBACK_DAYS일까지 읽는다. 어느 쪽이든 최대 MAX_PAGES쪽."""
+    cursor가 없으면(첫 실행) 최근 LOOKBACK_DAYS일까지 읽는다. 어느 쪽이든 최대 MAX_PAGES쪽.
+    거기까지 닿지 못하면 cursor를 옮기지 않아 다음 수집에서 다시 읽는다."""
     cursor = prev.cursor if prev else None
     seen_max = int(cursor) if cursor and cursor.isdigit() else None
     cutoff = (today - timedelta(days=LOOKBACK_DAYS)).isoformat()
@@ -59,19 +60,19 @@ def fetch(session, rules: Rules, today: date, prev: SourcePrev | None = None) ->
     top = seen_max or 0
     for page in range(1, MAX_PAGES + 1):
         rows = parse_list(get_html(session, LIST_URL, params={"menuNo": "401", "searchJobsecode": "020", "pageIndex": page}))
-        if page == 1 and not rows:
-            raise SourceError("파싱 0건")
-        if not rows:
-            break
+        if not rows:  # 멈출 조건 전에 빈 쪽 = 점검 페이지 등. 넘어가면 뒤쪽 공고를 영영 놓친다
+            raise SourceError(f"파싱 0건({page}쪽)")
         raw += len(rows)
         sns = [int(j.id.split(":")[1]) for j in rows]
         top = max(top, *sns)
         for j in rows:
             # 기관명(과학기술정보통신부 등)은 오탐이 많아 제목만 본다.
-            if is_it(j.title, rules) and not is_job_followup(j.title, rules):
+            if title_passes(SOURCE, j.title, rules):
                 kept.setdefault(j.id, j)
         if seen_max is not None and all(sn <= seen_max for sn in sns):
             break
         if all((j.posted_at or "") < cutoff for j in rows):
             break
+    else:
+        return FetchResult(jobs=list(kept.values()), raw_count=raw)
     return FetchResult(jobs=list(kept.values()), raw_count=raw, cursor=str(top) if top else None)

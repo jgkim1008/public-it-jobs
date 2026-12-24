@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { runDate, isNew, dday, parseKeywords, matchKeywords, sortJobs, splitJobs, staleSources, employmentType, linkFor, companyBadges, SOURCE_CATEGORY, EXAM_SOURCES, isInternalOnly } from "../site/logic.js";
+import { runDate, isNew, dday, parseKeywords, matchKeywords, sortJobs, splitJobs, staleSources, employmentType, linkFor, companyBadges, SOURCE_CATEGORY, EXAM_SOURCES, isInternalOnly, openCounts } from "../site/logic.js";
 
 test("runDate takes KST date part", () => assert.equal(runDate("2026-12-08T07:02:11+09:00"), "2026-12-08"));
 
@@ -207,4 +207,37 @@ test("splitJobs hides internal-only jobs unless showInternal", () => {
   const run = opts => splitJobs(items, { showClosed: false, category: "all", query: "", ...opts }, "2026-12-08").jobs.map(j => j.id);
   assert.deepEqual(run({}), ["o"]);
   assert.deepEqual(run({ showInternal: true }).sort(), ["o", "t"]);
+});
+
+test("employmentType: IT 분야에 적힌 고용형태가 공고 전체의 고용형태 칸보다 우선", () => {
+  const mixed = { source: "alio", title: "제5차 공개채용", employment: "비정규직 외 1" };
+  assert.equal(employmentType({ ...mixed, it_fields: ["전산직(정규직6급/서울)"] }), "regular");
+  assert.equal(employmentType({ ...mixed, it_fields: ["전산직(정규직) 4급(A13)", "전산직(계약직) 5급(B19)"] }), "regular");
+  assert.equal(employmentType({ ...mixed, title: "정규직 및 계약직 채용", it_fields: ["전산(기간제)"] }), "nonregular");
+  assert.equal(employmentType({ ...mixed, it_fields: ["전산직"] }), "nonregular");
+});
+
+test("employmentType: 특정직 공무원은 정규직", () => {
+  assert.equal(employmentType({ source: "gojobs", title: "2026년도 국가정보원 AI경력직(특정직 5~7급) 채용 공고" }), "regular");
+});
+
+test("openCounts: 기본 화면에 보이는 공고만 출처별로 센다", () => {
+  const items = [
+    { id: "a", kind: "job", source: "alio", title: "x", deadline: "2026-12-24" },
+    { id: "b", kind: "job", source: "alio", title: "x", deadline: "2026-12-23" },
+    { id: "c", kind: "job", source: "gojobs", title: "전산8급 전입 희망자 모집", deadline: "2026-12-30" },
+    { id: "d", kind: "exam", source: "gosi_local", title: "x", posted_at: "2026-12-01" },
+  ];
+  assert.deepEqual(openCounts(items, "2026-12-24"), { alio: 1, gosi_local: 1 });
+});
+
+test("splitJobs: 잡알리오와 나라일터에 같이 올라온 공고는 하나만, 나라일터만 볼 때는 그대로", () => {
+  const items = [
+    { id: "alio:1", kind: "job", source: "alio", org: "한국식품안전관리인증원", title: "2026년 IT/전산분야 신규직원 채용 공고", deadline: "2026-12-31" },
+    { id: "gojobs:1", kind: "job", source: "gojobs", org: "한국식품안전관리인증원", title: "2026년 IT/전산분야  신규직원 채용 공고", deadline: "2026-12-31" },
+    { id: "gojobs:2", kind: "job", source: "gojobs", org: "한국식품안전관리인증원", title: "다른 공고", deadline: "2026-12-31" },
+  ];
+  const ids = opts => splitJobs(items, opts, "2026-12-24").jobs.map(j => j.id).sort();
+  assert.deepEqual(ids({}), ["alio:1", "gojobs:2"]);
+  assert.deepEqual(ids({ category: "civil" }), ["gojobs:1", "gojobs:2"]);
 });

@@ -7,6 +7,7 @@ from collector.models import FetchResult, Job
 
 DEADLINE_KEEP_DAYS = 30
 NO_DEADLINE_KEEP_DAYS = 60
+EXAM_KEEP_DAYS = 180  # 연간 시험 계획·일정은 몇 달 뒤 시험까지 필요하다
 DETAIL_FIELDS = ("it_fields", "perks", "company_tags", "posted_at")
 
 
@@ -14,6 +15,7 @@ def prune(jobs: list[Job], today: date, keep_ids: set[str] = frozenset()) -> lis
     """오래된 공고 삭제. keep_ids(이번 수집에서 출처에 아직 올라와 있는 공고)는 남긴다."""
     deadline_cut = (today - timedelta(days=DEADLINE_KEEP_DAYS)).isoformat()
     posted_cut = (today - timedelta(days=NO_DEADLINE_KEEP_DAYS)).isoformat()
+    exam_cut = (today - timedelta(days=EXAM_KEEP_DAYS)).isoformat()
     kept = []
     for j in jobs:
         if j.id in keep_ids:
@@ -24,7 +26,7 @@ def prune(jobs: list[Job], today: date, keep_ids: set[str] = frozenset()) -> lis
                 continue
         else:
             ref = j.posted_at or j.first_seen
-            if ref and ref < posted_cut:
+            if ref and ref < (exam_cut if j.kind == "exam" else posted_cut):
                 continue
         kept.append(j)
     return kept
@@ -70,6 +72,11 @@ def merge(old: dict | None, results: dict[str, FetchResult | Exception], today: 
         }
         for rid in res.rejected or []:  # 상세 확인으로 IT가 아니라고 판정된 공고는 저장분에서도 뺀다
             by_id.pop(rid, None)
+        if res.listed is not None:  # 마감일 전인데 출처에서 내려간 공고(조기 마감·재등록)는 뺀다
+            on_site = set(res.listed)
+            for j in [j for j in by_id.values() if j.source == name and j.id not in on_site]:
+                if not j.deadline or j.deadline >= today_s:
+                    del by_id[j.id]
 
     # 정리는 이번에 수집에 성공한 출처의 공고에만 적용한다.
     # 실패했거나 이번에 돌리지 않은 출처(예: Mac 전용 지방직)는 그대로 두고, 그 출처가 성공할 때 정리된다.
