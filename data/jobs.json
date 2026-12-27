@@ -1,17 +1,15 @@
 {
- "updated_at": "2026-12-26T14:44:22+09:00",
+ "updated_at": "2026-12-27T14:43:37+09:00",
  "sources": {
   "alio": {
    "ok": true,
-   "raw_count": 27,
+   "raw_count": 24,
    "count": 24,
    "error": null,
-   "last_success": "2026-12-24T17:30:40+09:00",
+   "last_success": "2026-12-27T14:43:37+09:00",
    "cursor": null,
    "rejected": [
-    "alio:307977",
     "alio:307992",
-    "alio:307998",
     "alio:308005",
     "alio:308044",
     "alio:308045",
@@ -32,11 +30,11 @@
   },
   "gojobs": {
    "ok": true,
-   "raw_count": 1280,
+   "raw_count": 30,
    "count": 22,
    "error": null,
-   "last_success": "2026-12-24T17:30:40+09:00",
-   "cursor": "403034",
+   "last_success": "2026-12-27T14:43:37+09:00",
+   "cursor": "403048",
    "rejected": null,
    "rules": "f483e66907b8"
   },
@@ -45,7 +43,7 @@
    "raw_count": 30,
    "count": 4,
    "error": null,
-   "last_success": "2026-12-24T17:30:40+09:00",
+   "last_success": "2026-12-27T14:43:37+09:00",
    "cursor": null,
    "rejected": null,
    "rules": "8d1e26538a5c"
@@ -55,7 +53,7 @@
    "raw_count": 20,
    "count": 4,
    "error": null,
-   "last_success": "2026-12-24T17:30:40+09:00",
+   "last_success": "2026-12-27T14:43:37+09:00",
    "cursor": null,
    "rejected": null,
    "rules": "8d1e26538a5c"
