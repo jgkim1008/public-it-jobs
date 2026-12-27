@@ -72,4 +72,4 @@ def test_gate_without_token_raises(monkeypatch):
 
 
 def test_sources_registry_order():
-    assert list(SOURCES) == ["alio", "gojobs", "gosi_national", "gosi_local", "jumpit"]
+    assert list(SOURCES) == ["alio", "cleaneye", "gojobs", "gosi_national", "gosi_local", "jumpit"]

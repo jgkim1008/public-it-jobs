@@ -23,6 +23,9 @@
     [ "$hour" -lt 14 ] && exit 0
     [ "$(cat "$DONE" 2>/dev/null)" = "$today" ] && exit 0
   fi
+  # 공공데이터포털 인증키(scripts/set_api_key.sh로 저장). 없으면 지방공기업(cleaneye)만 건너뛴다.
+  ENV_FILE="${PUBLIC_IT_JOBS_ENV:-$(dirname "$DONE")/env}"
+  if [ -f "$ENV_FILE" ]; then set -a; . "$ENV_FILE"; set +a; fi
   scripts/collect_and_push.sh "$1" --skip jumpit; code=$?
   mkdir -p "$(dirname "$DONE")"
   case "$code" in

@@ -1,8 +1,8 @@
 import { isNew, dday, parseKeywords, matchKeywords, splitJobs, staleSources, employmentType, linkFor, companyBadges, isInternalOnly, openCounts, SOURCE_CATEGORY, EXAM_SOURCES } from "./logic.js";
 
 // 해외 IP 차단으로 Mac(launchd)에서 수집하는 출처 (scripts/local_daily.sh)
-const MAC_SOURCES = ["alio", "gojobs", "gosi_national", "gosi_local"];
-const SOURCE_NAMES = { alio: "잡알리오", gojobs: "나라일터", gosi_national: "국가직 시험", gosi_local: "지방직 시험", jumpit: "점핏" };
+const MAC_SOURCES = ["alio", "cleaneye", "gojobs", "gosi_national", "gosi_local"];
+const SOURCE_NAMES = { alio: "잡알리오", cleaneye: "지방공기업", gojobs: "나라일터", gosi_national: "국가직 시험", gosi_local: "지방직 시험", jumpit: "점핏" };
 const STORE_KEY = "highlight";
 const EMPLOYMENT_KEY = "employment";
 const CATEGORY_KEY = "category";

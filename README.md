@@ -10,6 +10,7 @@
 | 출처 | 내용 | 수집 위치 |
 |---|---|---|
 | 잡알리오 | 공공기관 NCS 정보통신 진행중 공고 | Mac |
+| 지방공공기관 채용정보 API(클린아이) | 지방공기업·출자출연기관 공고 중 제목·모집분야가 IT (인증키가 있을 때만) | Mac |
 | 나라일터 | 공무원·공공기관 모집공고 중 제목에 IT 키워드 | Mac |
 | 국가공무원 채용시스템 | 국가직 공채 시험 계획·일정 공고 | Mac |
 | 지방자치단체 인터넷원서접수센터 | 지방직 시험 계획 공고 | Mac |
@@ -23,6 +24,7 @@
 - **지금 바로 수집:** `FORCE=1 ~/.public-it-jobs/repo/scripts/local_daily.sh ~/.public-it-jobs/repo/.venv/bin/python` (Mac 수집 후 GitHub 점핏 수집까지 요청. `launchctl kickstart`는 14시 전이거나 오늘 수집이 끝났으면 아무것도 하지 않음) / 점핏만: `gh workflow run collect.yml`
 - **회사 색인 지금 갱신:** `gh workflow run companies.yml` (로컬: `.venv/bin/python -m collector.companies`)
 - **IT 판별 키워드 수정:** `config/rules.yml` 수정 후 push (다음 수집 때 저장된 공고와 이전에 탈락한 공고도 새 규칙으로 다시 판정)
+- **지방공기업 인증키 넣기:** 공공데이터포털에서 [채용정보 조회](https://www.data.go.kr/data/15159757/openapi.do)와 [시도코드 조회](https://www.data.go.kr/data/15061217/openapi.do) 두 API를 활용신청한 뒤 `scripts/set_api_key.sh` 실행 (키는 `~/.public-it-jobs/env`에만 저장, 저장소에는 올리지 않음)
 - **Mac 수집 설치:** `scripts/install_local.sh` / 로그: `~/Library/Logs/public-it-jobs.log`
 - **로컬 실행:** `python3.12 -m venv .venv && .venv/bin/pip install -e '.[dev]' && .venv/bin/python -m collector.main`
 - **테스트:** `.venv/bin/pytest -q && node --test tests/*.test.mjs`

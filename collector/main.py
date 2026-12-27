@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from datetime import date
 from pathlib import Path
@@ -11,7 +12,7 @@ from collector.dates import now_kst_iso, today_kst
 from collector.http import make_session
 from collector.models import SourceError, SourcePrev
 from collector.rules import fingerprint, load_rules, title_passes
-from collector.sources import SOURCES
+from collector.sources import KEY_ENV, SOURCES
 from collector.store import merge
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -30,6 +31,9 @@ def run(
     today = today or today_kst()
     sources = SOURCES if sources is None else sources
     names = [n for n in sources if (not only or n in only) and n not in (skip or [])]
+    for name in [n for n in names if n in KEY_ENV and not os.environ.get(KEY_ENV[n], "").strip()]:
+        print(f"[{name}] 건너뜀: 인증키({KEY_ENV[name]}) 없음")
+        names.remove(name)
     rules = load_rules(rules_path)
     session = make_session()
     data_path = Path(data_path)

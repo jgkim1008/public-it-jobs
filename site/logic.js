@@ -77,10 +77,10 @@ export function sortJobs(jobs, sort = "default") {
 
 const EMPLOYMENT_FILTER = { regular: "regular", contract: "nonregular" };
 
-// 구분: 공기업(잡알리오) / 공무원(나라일터 + 공채 시험) / 사기업(점핏, 이후 사람인)
-const CATEGORY_SOURCES = { corp: ["alio"], civil: ["gojobs"], private: ["jumpit", "saramin"] };
+// 구분: 공기업(잡알리오 + 지방공기업) / 공무원(나라일터 + 공채 시험) / 사기업(점핏, 이후 사람인)
+const CATEGORY_SOURCES = { corp: ["alio", "cleaneye"], civil: ["gojobs"], private: ["jumpit", "saramin"] };
 // 출처 버튼을 누르면 구분도 그 출처가 속한 쪽으로 맞춘다.
-export const SOURCE_CATEGORY = { alio: "corp", gojobs: "civil", gosi_national: "civil", gosi_local: "civil", jumpit: "private", saramin: "private" };
+export const SOURCE_CATEGORY = { alio: "corp", cleaneye: "corp", gojobs: "civil", gosi_national: "civil", gosi_local: "civil", jumpit: "private", saramin: "private" };
 export const EXAM_SOURCES = ["gosi_national", "gosi_local"];
 
 // category: "all" | "corp" | "civil" | "private"
@@ -98,8 +98,8 @@ export function splitJobs(all, { showClosed, showInternal = false, category = "a
     && (!EMPLOYMENT_FILTER[employment] || employmentType(j) === EMPLOYMENT_FILTER[employment]));
   // 나라일터와 잡알리오에 같이 올린 공고는 정보가 더 많은 잡알리오 것만 보여준다.
   const sameAs = j => `${j.org}|${j.title}`.replace(/\s+/g, "");
-  const onAlio = new Set(jobs.filter(j => j.source === "alio").map(sameAs));
-  jobs = jobs.filter(j => j.source !== "gojobs" || !onAlio.has(sameAs(j)));
+  const onCorp = new Set(jobs.filter(j => CATEGORY_SOURCES.corp.includes(j.source)).map(sameAs));
+  jobs = jobs.filter(j => j.source !== "gojobs" || !onCorp.has(sameAs(j)));
   if (category === "all" || category === "civil") {
     exams = all.filter(j => j.kind === "exam" && hit(j))
       .sort((a, b) => (b.posted_at || "").localeCompare(a.posted_at || ""));

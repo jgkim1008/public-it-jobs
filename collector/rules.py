@@ -47,6 +47,7 @@ def load_rules(path: Path) -> Rules:
 _EXAM_FIELDS = ("it_keywords", "it_exclude", "exam_include", "exam_exclude")
 _SOURCE_FIELDS = {
     "alio": ("it_exclude", "alio_keywords"),
+    "cleaneye": ("it_exclude", "alio_keywords", "job_exclude"),
     "gojobs": ("it_keywords", "it_exclude", "job_exclude"),
     "gosi_national": _EXAM_FIELDS,
     "gosi_local": _EXAM_FIELDS,

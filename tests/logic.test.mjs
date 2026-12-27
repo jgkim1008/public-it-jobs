@@ -241,3 +241,10 @@ test("splitJobs: 잡알리오와 나라일터에 같이 올라온 공고는 하�
   assert.deepEqual(ids({}), ["alio:1", "gojobs:2"]);
   assert.deepEqual(ids({ category: "civil" }), ["gojobs:1", "gojobs:2"]);
 });
+
+test("지방공기업(cleaneye): 공기업 구분에 넣고, 나라일터와 겹치면 하나만 보인다", () => {
+  const base = { kind: "job", deadline: "2026-12-30", org: "가나시설공단", title: "전산직 채용" };
+  const items = [{ ...base, id: "c", source: "cleaneye" }, { ...base, id: "g", source: "gojobs", title: "전산직  채용" }];
+  const run = category => splitJobs(items, { showClosed: false, category, query: "" }, "2026-12-27").jobs.map(j => j.id);
+  assert.deepEqual([run("all"), run("corp"), SOURCE_CATEGORY.cleaneye], [["c"], ["c"], "corp"]);
+});
