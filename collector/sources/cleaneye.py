@@ -24,6 +24,8 @@ KEY_ENV = "DATA_GO_KR_KEY"
 LIST_URL = "https://apis.data.go.kr/B551982/openApiEmployInfo/openXmlEmployInfo"
 SIDO_URL = "https://apis.data.go.kr/B551982/openApiSidoCd3/openXmlSidoCd2"
 HOME_URL = "https://job.cleaneye.go.kr/"
+IT_FIELD = "정보통신"  # ENT_RECRUIT는 자유 입력이 아니라 NCS 대분류 하나다(예: 경영·회계·사무)
+_NO_DATA = "3"  # NONOTEXISTDATA_ERROR: 그 지역에 공고가 없다는 뜻
 _DATE = re.compile(r"(\d{4})[.\-/]?(\d{2})[.\-/]?(\d{2})")
 
 
@@ -34,6 +36,8 @@ def parse_items(text: str, what: str) -> tuple[list[dict[str, str]], int | None]
     except ElementTree.ParseError as e:
         raise SourceError(f"{what}: XML 형식이 아님") from e
     code = (root.findtext(".//resultCode") or "").strip()
+    if code == _NO_DATA:
+        return [], 0
     error = root.findtext(".//errMsg") or (root.findtext(".//resultMsg") if code.strip("0") else None)
     if error or code.strip("0"):
         raise SourceError(f"{what}: {clean(error or code)}")
@@ -44,7 +48,7 @@ def parse_items(text: str, what: str) -> tuple[list[dict[str, str]], int | None]
 
 def _date(s: str | None) -> str | None:
     m = _DATE.search(s or "")
-    return parse_date("-".join(m.groups())) if m else None
+    return parse_date("-".join(m.groups())) if m and m[1] != "9999" else None  # 9999-12-31 = 상시
 
 
 def _url(s: str) -> str:
@@ -54,9 +58,18 @@ def _url(s: str) -> str:
 
 
 def _id(item: dict[str, str]) -> str:
-    # 고유번호(NO)가 응답 안의 순번일 수도 있어, 공고 내용으로 만든다. 모집분야별로 나뉜 행은 한 공고로 합쳐진다.
+    if item.get("NO"):  # 클린아이 공고번호(상세 주소의 idx와 같다)
+        return f"{SOURCE}:{item['NO']}"
     key = "|".join(re.sub(r"\s+", "", item.get(k, "")) for k in ("ENT_NAME", "ENT_TITLE", "PUB_DATE"))
     return f"{SOURCE}:{hashlib.sha256(key.encode()).hexdigest()[:12]}"
+
+
+def _duty_title(title: str, org: str) -> str:
+    """제목에서 기관 이름을 뺀 것. 이름에만 IT가 든 기관((재)경주AI·미디어센터 등)의 일반 공고를 거르기 위해서다."""
+    name = re.sub(r"\(재\)|재단법인|\(주\)|주식회사", "", org).strip()
+    if name:
+        title = re.sub(rf"(\(재\)|재단법인)?\s*{re.escape(name)}", " ", title)
+    return re.sub(r"(\(재\)|재단법인)\s*\S+", " ", title)  # 제목 속 이름이 기관명과 다를 때
 
 
 def _regions(session, key: str, today: date) -> dict[str, str]:
@@ -79,32 +92,32 @@ def fetch(session, rules: Rules, today: date, prev: SourcePrev | None = None) ->
     today_s = today.isoformat()
     oldest = (today - timedelta(days=NO_DEADLINE_KEEP_DAYS)).isoformat()
     listed: dict[str, Job] = {}
+    kept: list[Job] = []
     for code, region in _regions(session, key, today).items():
         text = get_html(session, LIST_URL, params={"serviceKey": key, "sidoCd": code, "type": "xml"})
         items, total = parse_items(text, region or code)
         raw += len(items)
-        complete = complete and total == len(items)
+        complete = complete and total in (0, None, len(items))  # 전부 한 번에 주면서 totalCount는 0으로 온다
         for i in items:
             posted, deadline = _date(i.get("PUB_DATE")), _date(i.get("PUB_END_DATE"))
             dated += bool(posted or deadline)
             if (deadline or "9999") < today_s or (not deadline and (posted or "") < oldest):
                 continue  # 지난 공고
-            title, field = i.get("ENT_TITLE", ""), i.get("ENT_RECRUIT", "")
-            job = listed.setdefault(_id(i), Job(
-                id=_id(i), source=SOURCE, kind="job", org=i.get("ENT_NAME", ""), title=title, url=_url(i.get("URL", "")),
+            title, org, field = i.get("ENT_TITLE", ""), i.get("ENT_NAME", ""), i.get("ENT_RECRUIT", "")
+            it_field = field == IT_FIELD or is_it(field, rules, rules.alio_keywords)
+            job = Job(
+                id=_id(i), source=SOURCE, kind="job", org=org, title=title, url=_url(i.get("URL", "")),
                 posted_at=posted, deadline=deadline, region=region or None, employment=i.get("JOB_TYPE") or None,
-                career=guess_career(f"{title} {i.get('EMPLOY_GB', '')}"), it_fields=[],
-            ))
-            for f in re.split(r"[,;·\n]", field):
-                if is_it(f, rules, rules.alio_keywords) and f.strip() not in job.it_fields:
-                    job.it_fields.append(f.strip())
+                career=guess_career(f"{title} {i.get('EMPLOY_GB', '')}"), it_fields=[field] if it_field else [],
+            )
+            listed[job.id] = job
+            if (it_field or is_it(_duty_title(title, org), rules, rules.alio_keywords)) and not is_job_followup(title, rules):
+                kept.append(job)
     if not raw:
         raise SourceError("공고 0건")
     if not dated:
         raise SourceError("접수일 형식을 읽지 못함")
 
-    passes = lambda j: (j.it_fields or is_it(j.title, rules, rules.alio_keywords)) and not is_job_followup(j.title, rules)
-    kept = [j for j in listed.values() if passes(j)]
     kept_ids = {j.id for j in kept}
     return FetchResult(
         jobs=kept, raw_count=raw,
